@@ -18,8 +18,8 @@ class RangeShardStrategy implements ShardStrategyInterface
 
     public function __construct(
         array $rangeTable,
-        private ?CacheItemPoolInterface $cache = null,
         private int $cacheTtl = 86400,
+        private ?CacheItemPoolInterface $cache = null,
         private ?LoggerInterface $logger = null,
     ) {
         $this->initializeRanges($rangeTable);

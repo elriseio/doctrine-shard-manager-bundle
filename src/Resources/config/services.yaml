@@ -10,14 +10,20 @@ services:
     Elrise\Bundle\DoctrineShardManager\Strategy\HashShardStrategy:
         tags: ['app.shard_strategy']
         arguments:
-            $totalShards: '%env(int:HASH_TOTAL_SHARDS)%'
+            $totalShards: '%shard.hash.total_shards%'
 
     Elrise\Bundle\DoctrineShardManager\Strategy\RangeShardStrategy:
         tags: ['app.shard_strategy']
         arguments:
-            $rangeTable: '%shard.shard_ranges%'
+            $rangeTable: '%shard.range.range_tables%'
+
+    Elrise\Bundle\DoctrineShardManager\Strategy\UuidShardStrategy:
+        tags: [ 'app.shard_strategy' ]
+        arguments:
+            $totalShards: '%shard.uuid.total_shards%'
 
     Elrise\Bundle\DoctrineShardManager\Strategy\CompositeShardStrategy:
+        tags: ['app.shard_strategy']
         arguments:
             $strategies: !tagged_iterator 'app.shard_strategy'
 
@@ -54,11 +60,11 @@ services:
     Elrise\Bundle\DoctrineShardManager\Contract\EntityManagerProxyInterface: '@Elrise\Bundle\DoctrineShardManager\Manager\EntityManagerProxy'
 
 parameters:
-    shard.shard_ranges:
+    shard.range.range_tables:
         - { min: 0, max: 999, shard: 'shard_0' }
 
     shard.sharding_configs: { }
-
     shard.connections: { }
-
     shard.entity_managers: { }
+    shard.uuid.total_shards: 4
+    shard.hash.total_shards: 4

@@ -15,8 +15,8 @@ class HashShardStrategy implements ShardStrategyInterface
     public function __construct(
         private int $totalShards,
         private string $shardPrefix = 'shard_',
-        private ?CacheItemPoolInterface $cache = null,
         private int $cacheTtl = 86400,
+        private ?CacheItemPoolInterface $cache = null,
         private ?LoggerInterface $logger = null,
     ) {
         if ($totalShards < 1) {
