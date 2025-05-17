@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Elrise\Bundle\DoctrineShardManager\Manager;
+
+use Doctrine\DBAL\Connection;
+use Elrise\Bundle\DoctrineShardManager\Contract\ConnectionManagerInterface;
+use RuntimeException;
+
+class ConnectionManager implements ConnectionManagerInterface
+{
+    private ?Connection $currentConnection = null;
+
+    public function __construct(private array $connections)
+    {
+        $this->connections = $connections;
+        // Можно выбрать дефолтный connection, если хочешь
+        $this->currentConnection = reset($connections) ?: null;
+    }
+
+    public function getConnectionForShard(string $shardId): Connection
+    {
+        if (!isset($this->connections[$shardId])) {
+            throw new RuntimeException("Missing connection for shard '$shardId'");
+        }
+
+        return $this->connections[$shardId];
+    }
+
+    public function switchToShard(string $shardId): void
+    {
+        $this->currentConnection = $this->getConnectionForShard($shardId);
+    }
+
+    public function getCurrentConnection(): Connection
+    {
+        if (!$this->currentConnection) {
+            throw new RuntimeException('Current connection is not set');
+        }
+
+        return $this->currentConnection;
+    }
+}

@@ -1,0 +1,38 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    Elrise\Bundle\DoctrineShardManager\Strategy\:
+        resource: '../src/Strategy/*'
+        public: false
+
+    Elrise\Bundle\DoctrineShardManager\Strategy\HashShardStrategy:
+        tags: [ 'app.shard_strategy' ]
+        arguments:
+            $totalShards: '%env(int:HASH_TOTAL_SHARDS)%'
+
+    Elrise\Bundle\DoctrineShardManager\Strategy\RangeShardStrategy:
+        tags: [ 'app.shard_strategy' ]
+        arguments:
+            $rangeTable: '%shard.shard_ranges%'
+
+    Elrise\Bundle\DoctrineShardManager\Strategy\CompositeShardStrategy:
+        arguments:
+            $strategies: !tagged_iterator 'app.shard_strategy'
+
+    Elrise\Bundle\DoctrineShardManager\Contract\ShardResolverInterface:
+        '@Elrise\Bundle\DoctrineShardManager\Strategy\CompositeShardStrategy'
+
+    Elrise\Bundle\DoctrineShardManager\Resolver\ShardResolver:
+        arguments:
+            $strategies:
+                hash: '@Elrise\Bundle\DoctrineShardManager\Strategy\HashShardStrategy'
+                range: '@Elrise\Bundle\DoctrineShardManager\Strategy\RangeShardStrategy'
+                composite: '@Elrise\Bundle\DoctrineShardManager\Strategy\CompositeShardStrategy'
+            $shardingConfigs: [ ]
+            $defaultStrategy: 'hash'
+
+parameters:
+    shard.shard_ranges: { min: 0, max: 999, shard: 'shard_0' }
+    shard.sharding_configs:
