@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace Elrise\Bundle\DoctrineShardManager\Context;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Elrise\Bundle\DoctrineShardManager\Contract\ConnectionManagerInterface;
 use Elrise\Bundle\DoctrineShardManager\Contract\EntityManagerProxyInterface;
+use Elrise\Bundle\DoctrineShardManager\Contract\ShardConnectionManagerInterface;
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardContextInterface;
-use Elrise\Bundle\DoctrineShardManager\Contract\ShardStrategyInterface;
+use Elrise\Bundle\DoctrineShardManager\Contract\ShardResolverInterface;
 
 class ShardContext implements ShardContextInterface
 {
     public function __construct(
-        private ShardStrategyInterface $resolver,
-        private ConnectionManagerInterface $connectionManager,
+        private ShardResolverInterface $resolver,
+        private ShardConnectionManagerInterface $connectionManager,
         private EntityManagerProxyInterface $entityManagerProxy,
     ) {
     }

@@ -6,7 +6,7 @@ namespace Elrise\Bundle\DoctrineShardManager\Contract;
 
 use Doctrine\DBAL\Connection;
 
-interface ConnectionManagerInterface
+interface ShardConnectionManagerInterface
 {
     public function getConnectionForShard(string $shardId): Connection;
     public function switchToShard(string $shardId): void;

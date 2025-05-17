@@ -6,16 +6,16 @@ namespace Elrise\Bundle\DoctrineShardManager\Listener;
 
 use Doctrine\Persistence\Event\LifecycleEventArgs;
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardResolverInterface;
-use Elrise\Bundle\DoctrineShardManager\Manager\ConnectionManager;
+use Elrise\Bundle\DoctrineShardManager\Manager\ShardConnectionManager;
 
 class ShardResolverListener
 {
     private ShardResolverInterface $shardResolver;
-    private ConnectionManager $connectionManager;
+    private ShardConnectionManager $connectionManager;
 
     public function __construct(
         ShardResolverInterface $shardResolver,
-        ConnectionManager $connectionManager,
+        ShardConnectionManager $connectionManager,
     ) {
         $this->shardResolver = $shardResolver;
         $this->connectionManager = $connectionManager;

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Elrise\Bundle\DoctrineShardManager\Manager;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Elrise\Bundle\DoctrineShardManager\Contract\ConnectionManagerInterface;
 use Elrise\Bundle\DoctrineShardManager\Contract\EntityManagerProxyInterface;
+use Elrise\Bundle\DoctrineShardManager\Contract\ShardConnectionManagerInterface;
 use RuntimeException;
 
 class EntityManagerProxy implements EntityManagerProxyInterface
@@ -14,12 +14,9 @@ class EntityManagerProxy implements EntityManagerProxyInterface
     private ?EntityManagerInterface $currentEntityManager;
 
     public function __construct(
-        private ConnectionManagerInterface $connectionManager,
+        private ShardConnectionManagerInterface $connectionManager,
         private array $entityManagers, // [shardId => EntityManagerInterface]
     ) {
-        $this->connectionManager = $connectionManager;
-        $this->entityManagers = $entityManagers;
-        // Можно выбрать дефолтный менеджер, если хочешь
         $this->currentEntityManager = reset($entityManagers) ?: null;
     }
 

@@ -7,7 +7,7 @@ namespace Elrise\Bundle\DoctrineShardManager\Repository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\Mapping\ClassMetadata;
-use Elrise\Bundle\DoctrineShardManager\Contract\ConnectionManagerInterface;
+use Elrise\Bundle\DoctrineShardManager\Contract\ShardConnectionManagerInterface;
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardResolverInterface;
 
 class ShardedRepository extends EntityRepository
@@ -16,7 +16,7 @@ class ShardedRepository extends EntityRepository
         EntityManagerInterface $em,
         ClassMetadata $class,
         private ShardResolverInterface $shardResolver,
-        private ConnectionManagerInterface $connectionManager,
+        private ShardConnectionManagerInterface $connectionManager,
     ) {
         parent::__construct($em, $class);
     }

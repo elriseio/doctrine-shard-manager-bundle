@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Elrise\Bundle\DoctrineShardManager\Manager;
 
 use Doctrine\DBAL\Connection;
-use Elrise\Bundle\DoctrineShardManager\Contract\ConnectionManagerInterface;
+use Elrise\Bundle\DoctrineShardManager\Contract\ShardConnectionManagerInterface;
 use RuntimeException;
 
-class ConnectionManager implements ConnectionManagerInterface
+class ShardConnectionManager implements ShardConnectionManagerInterface
 {
     private ?Connection $currentConnection = null;
 
