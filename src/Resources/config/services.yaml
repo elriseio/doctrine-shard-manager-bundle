@@ -62,7 +62,6 @@ services:
 parameters:
     shard.range.range_tables:
         - { min: 0, max: 999, shard: 'shard_0' }
-
     shard.sharding_configs: { }
     shard.connections: { }
     shard.entity_managers: { }
