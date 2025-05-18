@@ -32,7 +32,6 @@ services:
             $strategies:
                 hash: '@Elrise\Bundle\DoctrineShardManager\Strategy\HashShardStrategy'
                 range: '@Elrise\Bundle\DoctrineShardManager\Strategy\RangeShardStrategy'
-                composite: '@Elrise\Bundle\DoctrineShardManager\Strategy\CompositeShardStrategy'
                 uuid: '@Elrise\Bundle\DoctrineShardManager\Strategy\UuidShardStrategy'
             $shardingConfigs: '%shard.sharding_configs%'
             $defaultStrategy: 'hash'

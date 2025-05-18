@@ -8,6 +8,9 @@ use Elrise\Bundle\DoctrineShardManager\Contract\ShardStrategyInterface;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Log\LoggerInterface;
 
+/**
+ * @deprecated
+ */
 class CompositeShardStrategy implements ShardStrategyInterface
 {
     public function __construct(
