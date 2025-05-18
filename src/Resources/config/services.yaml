@@ -40,6 +40,9 @@ services:
     Elrise\Bundle\DoctrineShardManager\Manager\ShardConnectionManager:
     Elrise\Bundle\DoctrineShardManager\Manager\EntityManagerProxy:
 
+    Elrise\Bundle\DoctrineShardManager\Command\AddShardCommand:
+        tags: ['console.command']
+
     Elrise\Bundle\DoctrineShardManager\Context\ShardContext:
         arguments:
             $resolver: '@Elrise\Bundle\DoctrineShardManager\Contract\ShardResolverInterface'

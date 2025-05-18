@@ -6,13 +6,10 @@ namespace Elrise\Bundle\DoctrineShardManager\Tests\Strategy;
 
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardStrategyInterface;
 use Elrise\Bundle\DoctrineShardManager\Strategy\CompositeShardStrategy;
-use Exception;
-use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use Psr\Cache\CacheItemInterface;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 
 class CompositeShardStrategyTest extends TestCase
 {
@@ -64,7 +61,7 @@ class CompositeShardStrategyTest extends TestCase
 
         $composite = new CompositeShardStrategy([$strategy1, $strategy2], $this->cache, 100, $this->logger);
 
-        $this->expectException(RuntimeException::class);
+        $this->expectException(\RuntimeException::class);
         $composite->resolveShardId('nope');
     }
 
@@ -141,7 +138,7 @@ class CompositeShardStrategyTest extends TestCase
 
         $object = new class {};
 
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         $composite->testGetCacheKeyProxy($object);
     }
 
@@ -156,9 +153,9 @@ class CompositeShardStrategyTest extends TestCase
         $mock = $this->createMock(ShardStrategyInterface::class);
 
         if ($shouldThrow) {
-            $mock->method('resolveShardId')->willThrowException(new Exception('fail'));
-            $mock->method('getTotalShards')->willThrowException(new Exception('fail'));
-            $mock->method('resolveShardIndex')->willThrowException(new Exception('fail'));
+            $mock->method('resolveShardId')->willThrowException(new \Exception('fail'));
+            $mock->method('getTotalShards')->willThrowException(new \Exception('fail'));
+            $mock->method('resolveShardIndex')->willThrowException(new \Exception('fail'));
         } else {
             $mock->method('resolveShardId')->willReturn($id);
             $mock->method('getTotalShards')->willReturn($total);

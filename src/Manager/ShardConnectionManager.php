@@ -6,7 +6,6 @@ namespace Elrise\Bundle\DoctrineShardManager\Manager;
 
 use Doctrine\DBAL\Connection;
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardConnectionManagerInterface;
-use RuntimeException;
 
 class ShardConnectionManager implements ShardConnectionManagerInterface
 {
@@ -14,8 +13,7 @@ class ShardConnectionManager implements ShardConnectionManagerInterface
 
     public function __construct(
         private array $connections = [],
-    )
-    {
+    ) {
         // Можно выбрать дефолтный connection, если хочешь
         $this->currentConnection = reset($connections) ?: null;
     }
@@ -28,7 +26,7 @@ class ShardConnectionManager implements ShardConnectionManagerInterface
                 return $this->currentConnection;
             }
 
-            throw new RuntimeException("Missing connection for shard '$shardId'");
+            throw new \RuntimeException("Missing connection for shard '$shardId'");
         }
 
         return $this->connections[$shardId];
@@ -42,7 +40,7 @@ class ShardConnectionManager implements ShardConnectionManagerInterface
     public function getCurrentConnection(): Connection
     {
         if (!$this->currentConnection) {
-            throw new RuntimeException('Current connection is not set');
+            throw new \RuntimeException('Current connection is not set');
         }
 
         return $this->currentConnection;

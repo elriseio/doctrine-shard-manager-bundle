@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Elrise\Bundle\DoctrineShardManager\Strategy;
 
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardStrategyInterface;
-use Exception;
-use InvalidArgumentException;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Log\LoggerInterface;
 
@@ -20,14 +18,14 @@ class HashShardStrategy implements ShardStrategyInterface
         private ?LoggerInterface $logger = null,
     ) {
         if ($totalShards < 1) {
-            throw new InvalidArgumentException('Total shards must be greater than 0');
+            throw new \InvalidArgumentException('Total shards must be greater than 0');
         }
     }
 
     public function resolveShardId(mixed $key, array $options = []): ?string
     {
-        if ($key === null || (is_string($key) && trim($key) === '')) {
-            throw new InvalidArgumentException('Sharding key cannot be null or empty');
+        if (null === $key || (is_string($key) && '' === trim($key))) {
+            throw new \InvalidArgumentException('Sharding key cannot be null or empty');
         }
 
         $totalShards = $options['shardCount'] ?? $this->totalShards;
@@ -43,8 +41,9 @@ class HashShardStrategy implements ShardStrategyInterface
                     return $cacheItem->get();
                 }
             }
-        } catch (Exception $e) {
+        } catch (\Exception $e) {
             $this->logger?->warning("Cache error: {$e->getMessage()}");
+
             return null;
         }
 
@@ -52,7 +51,7 @@ class HashShardStrategy implements ShardStrategyInterface
 
         $hash = $this->calculateHash($stringKey);
         $shardIndex = $hash % $totalShards;
-        $shardId = $shardPrefix . $shardIndex;
+        $shardId = $shardPrefix.$shardIndex;
 
         if ($this->cache && isset($cacheItem)) {
             $cacheItem->set($shardId)->expiresAfter($this->cacheTtl);
@@ -69,7 +68,7 @@ class HashShardStrategy implements ShardStrategyInterface
      */
     public function getCacheKey(mixed $key): string
     {
-        return 'shard_mapping_' . md5($this->normalizeKey($key));
+        return 'shard_mapping_'.md5($this->normalizeKey($key));
     }
 
     /**
@@ -107,7 +106,7 @@ class HashShardStrategy implements ShardStrategyInterface
         if (is_array($key)) {
             return json_encode($key, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         }
-        throw new InvalidArgumentException('Unsupported sharding key type: ' . gettype($key));
+        throw new \InvalidArgumentException('Unsupported sharding key type: '.gettype($key));
     }
 
     /**

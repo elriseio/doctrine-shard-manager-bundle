@@ -7,7 +7,6 @@ namespace Elrise\Bundle\DoctrineShardManager\Manager;
 use Doctrine\ORM\EntityManagerInterface;
 use Elrise\Bundle\DoctrineShardManager\Contract\EntityManagerProxyInterface;
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardConnectionManagerInterface;
-use RuntimeException;
 
 class EntityManagerProxy implements EntityManagerProxyInterface
 {
@@ -26,12 +25,12 @@ class EntityManagerProxy implements EntityManagerProxyInterface
     public function forShard(string $shardId): EntityManagerInterface
     {
         if (!isset($this->entityManagers[$shardId])) {
-            if($this->currentEntityManager) {
+            if ($this->currentEntityManager) {
                 // Если у нас есть текущий EntityManager, то можно его использовать
                 return $this->currentEntityManager;
             }
 
-            throw new RuntimeException("Missing EntityManager for shard '$shardId'");
+            throw new \RuntimeException("Missing EntityManager for shard '$shardId'");
         }
 
         // Переключить текущий Connection (опционально, если важно)
@@ -49,7 +48,7 @@ class EntityManagerProxy implements EntityManagerProxyInterface
     public function getCurrentEntityManager(): EntityManagerInterface
     {
         if (!$this->currentEntityManager) {
-            throw new RuntimeException('Current EntityManager is not set');
+            throw new \RuntimeException('Current EntityManager is not set');
         }
 
         return $this->currentEntityManager;

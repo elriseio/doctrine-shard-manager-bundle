@@ -8,7 +8,6 @@ use Elrise\Bundle\DoctrineShardManager\Attribute\Sharding;
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardStrategyInterface;
 use Elrise\Bundle\DoctrineShardManager\Resolver\ShardResolver;
 use PHPUnit\Framework\TestCase;
-use RuntimeException;
 
 class ShardResolverTest extends TestCase
 {
@@ -62,7 +61,7 @@ class ShardResolverTest extends TestCase
 
     public function testThrowsIfNoAttributeOrConfig(): void
     {
-        $this->expectException(RuntimeException::class);
+        $this->expectException(\RuntimeException::class);
 
         $strategy = new FakeHashStrategy();
         $resolver = new ShardResolver(['hash' => $strategy]);
@@ -80,7 +79,7 @@ class ShardResolverTest extends TestCase
 
     public function testThrowsIfStrategyNotFound(): void
     {
-        $this->expectException(RuntimeException::class);
+        $this->expectException(\RuntimeException::class);
 
         $resolver = new ShardResolver([], [
             User::class => [
@@ -104,10 +103,12 @@ class UserCompositeKey
         private int $userId,
     ) {
     }
+
     public function getClientId(): int
     {
         return $this->clientId;
     }
+
     public function getUserId(): int
     {
         return $this->userId;
@@ -120,6 +121,7 @@ class User
     public function __construct(private int $userId)
     {
     }
+
     public function getUserId(): int
     {
         return $this->userId;
@@ -137,16 +139,19 @@ class FakeHashStrategy implements ShardStrategyInterface
         $count = $options['shardCount'] ?? 1;
         $value = is_array($key) ? array_sum($key) : (int) $key;
 
-        return 'shard_' . ($value % $count);
+        return 'shard_'.($value % $count);
     }
+
     public function getTotalShards(): int
     {
         return 1;
     }
+
     public function resolveShardIndex(mixed $key): int
     {
         return 0;
     }
+
     public function getCacheKey(mixed $key): string
     {
         return '';

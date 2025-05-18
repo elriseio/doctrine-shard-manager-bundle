@@ -5,11 +5,8 @@ declare(strict_types=1);
 namespace Elrise\Bundle\DoctrineShardManager\Strategy;
 
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardStrategyInterface;
-use Exception;
-use InvalidArgumentException;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 
 class RangeShardStrategy implements ShardStrategyInterface
 {
@@ -44,7 +41,7 @@ class RangeShardStrategy implements ShardStrategyInterface
                     return $cacheItem->get();
                 }
             }
-        } catch (Exception $e) {
+        } catch (\Exception $e) {
             $this->logger?->warning("Cache error: {$e->getMessage()}");
 
             return null;
@@ -79,7 +76,7 @@ class RangeShardStrategy implements ShardStrategyInterface
 
     public function getCacheKey(mixed $key): string
     {
-        return 'range_shard_' . md5($key);
+        return 'range_shard_'.md5($key);
     }
 
     private function initializeRanges(array $rangeTable): void
@@ -87,7 +84,6 @@ class RangeShardStrategy implements ShardStrategyInterface
         $ranges = [];
 
         foreach ($rangeTable as $rangeConfig) {
-
             // Поддержка двух форматов: строка "min-max" или массив ['min' => ..., 'max' => ..., 'shard' => ...]
             if (is_string($rangeConfig) && str_contains($rangeConfig, '-')) {
                 [$min, $max] = explode('-', $rangeConfig, 2);
@@ -97,7 +93,7 @@ class RangeShardStrategy implements ShardStrategyInterface
                 $max = $rangeConfig['max'];
                 $shard = $rangeConfig['shard'];
             } else {
-                throw new InvalidArgumentException('Invalid range format');
+                throw new \InvalidArgumentException('Invalid range format');
             }
 
             if (!is_numeric($min)) {
@@ -108,19 +104,18 @@ class RangeShardStrategy implements ShardStrategyInterface
             }
 
             if (!is_numeric($min) || !is_numeric($max)) {
-                throw new InvalidArgumentException("Invalid range values: min=$min, max=$max");
+                throw new \InvalidArgumentException("Invalid range values: min=$min, max=$max");
             }
 
             $min = (float) $min;
             $max = (float) $max;
 
-
             if ($min > $max) {
-                throw new InvalidArgumentException("Range min ($min) > max ($max)");
+                throw new \InvalidArgumentException("Range min ($min) > max ($max)");
             }
 
             if (!is_string($shard) || empty($shard)) {
-                throw new InvalidArgumentException('Shard must be a non-empty string');
+                throw new \InvalidArgumentException('Shard must be a non-empty string');
             }
 
             $ranges[] = [$min, $max, $shard];
@@ -143,7 +138,7 @@ class RangeShardStrategy implements ShardStrategyInterface
             $next = $ranges[$i + 1];
 
             if ($current[1] >= $next[0]) {
-                throw new InvalidArgumentException("Overlapping ranges: [{$current[0]},{$current[1]}] and [{$next[0]},{$next[1]}]");
+                throw new \InvalidArgumentException("Overlapping ranges: [{$current[0]},{$current[1]}] and [{$next[0]},{$next[1]}]");
             }
         }
     }
@@ -154,7 +149,7 @@ class RangeShardStrategy implements ShardStrategyInterface
             return (float) $key->format('U.u');
         }
 
-        if (is_string($key) && strtotime($key) !== false) {
+        if (is_string($key) && false !== strtotime($key)) {
             return (float) strtotime($key);
         }
 
@@ -162,7 +157,7 @@ class RangeShardStrategy implements ShardStrategyInterface
             return (float) $key;
         }
 
-        throw new InvalidArgumentException('Key must be numeric, datetime, or parsable date string');
+        throw new \InvalidArgumentException('Key must be numeric, datetime, or parsable date string');
     }
 
     private function findShard(float $key): string
@@ -186,6 +181,6 @@ class RangeShardStrategy implements ShardStrategyInterface
             }
         }
 
-        throw new RuntimeException("No shard for key $key");
+        throw new \RuntimeException("No shard for key $key");
     }
 }

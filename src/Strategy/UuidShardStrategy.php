@@ -5,11 +5,8 @@ declare(strict_types=1);
 namespace Elrise\Bundle\DoctrineShardManager\Strategy;
 
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardStrategyInterface;
-use Exception;
-use InvalidArgumentException;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 
 class UuidShardStrategy implements ShardStrategyInterface
 {
@@ -24,15 +21,15 @@ class UuidShardStrategy implements ShardStrategyInterface
         private int $shardBits = 4, // Количество бит для кодирования шарда
     ) {
         if ($totalShards < 1) {
-            throw new InvalidArgumentException('Shard count must be greater than 0');
+            throw new \InvalidArgumentException('Shard count must be greater than 0');
         }
 
         if ($shardBits < 1 || $shardBits > 8) {
-            throw new InvalidArgumentException('Shard bits must be between 1 and 8');
+            throw new \InvalidArgumentException('Shard bits must be between 1 and 8');
         }
 
         if ($totalShards > (1 << $shardBits)) {
-            throw new InvalidArgumentException("Shard count ($totalShards) exceeds maximum for $shardBits bits (" . (1 << $shardBits) . ')');
+            throw new \InvalidArgumentException("Shard count ($totalShards) exceeds maximum for $shardBits bits (".(1 << $shardBits).')');
         }
 
         $this->shardMask = (1 << $shardBits) - 1; // Маска для извлечения бит (например, 0b1111 для 4 бит)
@@ -53,13 +50,13 @@ class UuidShardStrategy implements ShardStrategyInterface
                     return $item->get();
                 }
             }
-        } catch (Exception $e) {
-            $this->logger?->warning('Cache error: ' . $e->getMessage(), ['key' => $key]);
+        } catch (\Exception $e) {
+            $this->logger?->warning('Cache error: '.$e->getMessage(), ['key' => $key]);
         }
 
         // Валидация UUIDv7
         if (!is_string($key) || !preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i', $key)) {
-            throw new InvalidArgumentException('Expected valid UUIDv7 string as key');
+            throw new \InvalidArgumentException('Expected valid UUIDv7 string as key');
         }
 
         // Извлечение шарда из UUID
@@ -69,10 +66,10 @@ class UuidShardStrategy implements ShardStrategyInterface
         $shardIndex = $byte9 & $this->shardMask;
 
         if ($shardIndex >= $this->totalShards) {
-            throw new RuntimeException("Shard index $shardIndex exceeds configured shard count $this->totalShards");
+            throw new \RuntimeException("Shard index $shardIndex exceeds configured shard count $this->totalShards");
         }
 
-        $shardId = $this->shardPrefix . $shardIndex;
+        $shardId = $this->shardPrefix.$shardIndex;
 
         // Сохранение в кэш
         if ($this->cache && isset($item)) {
@@ -89,7 +86,7 @@ class UuidShardStrategy implements ShardStrategyInterface
     {
         $shardId = $this->resolveShardId($key, $options);
 
-        return (int) preg_replace('/^' . preg_quote($this->shardPrefix, '/') . '/', '', $shardId);
+        return (int) preg_replace('/^'.preg_quote($this->shardPrefix, '/').'/', '', $shardId);
     }
 
     public function getTotalShards(): int
@@ -99,19 +96,20 @@ class UuidShardStrategy implements ShardStrategyInterface
 
     public function getCacheKey(mixed $key): string
     {
-        return 'uuid_shard_' . md5((string) $key);
+        return 'uuid_shard_'.md5((string) $key);
     }
 
     /**
      * Генерирует UUIDv7 с встроенным номером шарда.
      *
      * @param int $shardIndex Индекс шарда (0 <= $shardIndex < $shardCount)
+     *
      * @return string UUIDv7 с закодированным шардом
      */
     public function generateUuidWithShard(int $shardIndex): string
     {
         if ($shardIndex < 0 || $shardIndex >= $this->totalShards) {
-            throw new InvalidArgumentException("Invalid shard index: $shardIndex");
+            throw new \InvalidArgumentException("Invalid shard index: $shardIndex");
         }
 
         // 1. timestamp (в миллисекундах), 48 бит = 12 hex

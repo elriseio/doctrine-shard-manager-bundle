@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Elrise\Bundle\DoctrineShardManager\Tests\Strategy;
 
 use Elrise\Bundle\DoctrineShardManager\Strategy\HashShardStrategy;
-use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use Psr\Cache\CacheItemInterface;
 use Psr\Cache\CacheItemPoolInterface;
@@ -82,21 +81,21 @@ class HashShardStrategyTest extends TestCase
 
     public function testResolveShardIdThrowsOnInvalidTotalShards(): void
     {
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         new HashShardStrategy(0);
     }
 
     public function testResolveShardIdThrowsOnNullKey(): void
     {
         $strategy = new HashShardStrategy(2);
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         $strategy->resolveShardId(null);
     }
 
     public function testResolveShardIdThrowsOnEmptyStringKey(): void
     {
         $strategy = new HashShardStrategy(2);
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         $strategy->resolveShardId('');
     }
 
@@ -104,7 +103,7 @@ class HashShardStrategyTest extends TestCase
     {
         $strategy = new HashShardStrategy(2);
         $resource = fopen('php://memory', 'r');
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         $strategy->resolveShardId($resource);
         fclose($resource);
     }

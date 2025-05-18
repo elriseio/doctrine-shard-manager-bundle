@@ -9,6 +9,8 @@ use Doctrine\DBAL\Connection;
 interface ShardConnectionManagerInterface
 {
     public function getConnectionForShard(string $shardId): Connection;
+
     public function switchToShard(string $shardId): void;
+
     public function getCurrentConnection(): Connection;
 }

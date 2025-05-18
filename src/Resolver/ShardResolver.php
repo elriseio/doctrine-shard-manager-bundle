@@ -6,8 +6,6 @@ namespace Elrise\Bundle\DoctrineShardManager\Resolver;
 
 use Elrise\Bundle\DoctrineShardManager\Attribute\Sharding;
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardResolverInterface;
-use ReflectionClass;
-use RuntimeException;
 
 class ShardResolver implements ShardResolverInterface
 {
@@ -31,11 +29,11 @@ class ShardResolver implements ShardResolverInterface
             $ranges = $conf['ranges'] ?? [];
         } else {
             // 2. Парсим твой аттрибут
-            $reflection = new ReflectionClass($entityClass);
+            $reflection = new \ReflectionClass($entityClass);
             $attributes = $reflection->getAttributes(Sharding::class);
 
             if (!$attributes) {
-                throw new RuntimeException("No sharding info found for $entityClass");
+                throw new \RuntimeException("No sharding info found for $entityClass");
             }
 
             /** @var Sharding $sharding */
@@ -57,7 +55,7 @@ class ShardResolver implements ShardResolverInterface
         $strategy = $this->strategies[$strategyName] ?? null;
 
         if (!$strategy) {
-            throw new RuntimeException("Unknown sharding strategy: $strategyName");
+            throw new \RuntimeException("Unknown sharding strategy: $strategyName");
         }
 
         // Прокидываем key и options в стратегию (лучше всего resolveShardId($key, $options))
@@ -66,7 +64,6 @@ class ShardResolver implements ShardResolverInterface
 
     private function extractShardingKey(object $entity, string|array $key)
     {
-
         if (is_array($key)) {
             // Если у тебя составной ключ (например, ['clientId', 'userId'])
             $values = [];
@@ -83,7 +80,7 @@ class ShardResolver implements ShardResolverInterface
 
     private function extractSingleKey(object $entity, string $key)
     {
-        $getter = 'get' . ucfirst($key);
+        $getter = 'get'.ucfirst($key);
 
         if (method_exists($entity, $getter)) {
             return $entity->$getter();
@@ -93,6 +90,6 @@ class ShardResolver implements ShardResolverInterface
             return $entity->$key;
         }
         dump();
-        throw new RuntimeException("Can't extract sharding key '$key'");
+        throw new \RuntimeException("Can't extract sharding key '$key'");
     }
 }
