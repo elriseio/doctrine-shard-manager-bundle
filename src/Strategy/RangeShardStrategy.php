@@ -25,8 +25,12 @@ class RangeShardStrategy implements ShardStrategyInterface
         $this->initializeRanges($rangeTable);
     }
 
-    public function resolveShardId(mixed $key): ?string
+    public function resolveShardId(mixed $key, array $options = []): ?string
     {
+        if (empty($this->ranges) && isset($options['ranges'])) {
+            $this->initializeRanges($options['ranges']);
+        }
+
         $key = $this->validateKey($key);
 
         // Проверяем кэш
@@ -83,6 +87,7 @@ class RangeShardStrategy implements ShardStrategyInterface
         $ranges = [];
 
         foreach ($rangeTable as $rangeConfig) {
+
             // Поддержка двух форматов: строка "min-max" или массив ['min' => ..., 'max' => ..., 'shard' => ...]
             if (is_string($rangeConfig) && str_contains($rangeConfig, '-')) {
                 [$min, $max] = explode('-', $rangeConfig, 2);
@@ -95,11 +100,20 @@ class RangeShardStrategy implements ShardStrategyInterface
                 throw new InvalidArgumentException('Invalid range format');
             }
 
+            if (!is_numeric($min)) {
+                $min = strtotime((string) $min);
+            }
+            if (!is_numeric($max)) {
+                $max = strtotime((string) $max);
+            }
+
             if (!is_numeric($min) || !is_numeric($max)) {
                 throw new InvalidArgumentException("Invalid range values: min=$min, max=$max");
             }
+
             $min = (float) $min;
             $max = (float) $max;
+
 
             if ($min > $max) {
                 throw new InvalidArgumentException("Range min ($min) > max ($max)");
@@ -136,11 +150,19 @@ class RangeShardStrategy implements ShardStrategyInterface
 
     private function validateKey(mixed $key): float
     {
-        if (!is_numeric($key)) {
-            throw new InvalidArgumentException('Key must be numeric');
+        if ($key instanceof \DateTimeInterface) {
+            return (float) $key->format('U.u');
         }
 
-        return (float) $key;
+        if (is_string($key) && strtotime($key) !== false) {
+            return (float) strtotime($key);
+        }
+
+        if (is_numeric($key)) {
+            return (float) $key;
+        }
+
+        throw new InvalidArgumentException('Key must be numeric, datetime, or parsable date string');
     }
 
     private function findShard(float $key): string

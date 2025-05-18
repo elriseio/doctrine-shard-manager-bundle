@@ -109,7 +109,12 @@ class RangeShardStrategyTest extends TestCase
         $cacheItem->expects($this->once())->method('expiresAfter')->willReturnSelf();
         $cache->expects($this->once())->method('save')->with($cacheItem);
 
-        $strategy = new RangeShardStrategy($rangeTable, $cache, 100, new NullLogger());
+        $strategy = new RangeShardStrategy(
+            rangeTable: $rangeTable,
+            cacheTtl: 100,
+            cache: $cache,
+            logger: new NullLogger()
+        );
         $this->assertEquals('bar', $strategy->resolveShardId(15));
     }
 
@@ -160,5 +165,28 @@ class RangeShardStrategyTest extends TestCase
         ]);
         $this->expectException(RuntimeException::class);
         $strategy->resolveShardId(2_000_000_000);
+    }
+
+    public function testResolveShardIdSupportsDateTime(): void
+    {
+        $strategy = new RangeShardStrategy([
+            ['min' => strtotime('2020-01-01'), 'max' => strtotime('2020-12-31'), 'shard' => 'year2020'],
+            ['min' => strtotime('2021-01-01'), 'max' => strtotime('2021-12-31'), 'shard' => 'year2021'],
+        ]);
+
+        $this->assertEquals('year2020', $strategy->resolveShardId(new \DateTime('2020-06-01')));
+        $this->assertEquals('year2021', $strategy->resolveShardId(new \DateTimeImmutable('2021-08-15')));
+        $this->assertEquals('year2020', $strategy->resolveShardId(strtotime('2020-03-01')));
+    }
+
+    public function testResolveShardIdSupportsStringDate(): void
+    {
+        $strategy = new RangeShardStrategy([
+            ['min' => strtotime('2020-01-01'), 'max' => strtotime('2020-12-31'), 'shard' => 's2020'],
+            ['min' => strtotime('2021-01-01'), 'max' => strtotime('2021-12-31'), 'shard' => 's2021'],
+        ]);
+
+        $this->assertEquals('s2020', $strategy->resolveShardId('2020-07-01'));
+        $this->assertEquals('s2021', $strategy->resolveShardId('2021-05-15'));
     }
 }

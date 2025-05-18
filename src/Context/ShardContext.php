@@ -24,9 +24,9 @@ class ShardContext implements ShardContextInterface
      *
      * @param callable(EntityManagerInterface, string): mixed $callback
      */
-    public function withKey(mixed $key, callable $callback): mixed
+    public function withEntity(object $entity, callable $callback): mixed
     {
-        $shardId = $this->resolver->resolveShardId($key);
+        $shardId = $this->resolver->resolveShardId($entity);
 
         // Переключаемся на нужный connection (если у тебя пул коннектов)
         $this->connectionManager->switchToShard($shardId);

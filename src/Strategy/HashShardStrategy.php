@@ -24,11 +24,14 @@ class HashShardStrategy implements ShardStrategyInterface
         }
     }
 
-    public function resolveShardId(mixed $key): ?string
+    public function resolveShardId(mixed $key, array $options = []): ?string
     {
         if ($key === null || (is_string($key) && trim($key) === '')) {
             throw new InvalidArgumentException('Sharding key cannot be null or empty');
         }
+
+        $totalShards = $options['shardCount'] ?? $this->totalShards;
+        $shardPrefix = $options['shardPrefix'] ?? $this->shardPrefix;
 
         $cacheKey = $this->getCacheKey($key);
 
@@ -42,15 +45,14 @@ class HashShardStrategy implements ShardStrategyInterface
             }
         } catch (Exception $e) {
             $this->logger?->warning("Cache error: {$e->getMessage()}");
-
             return null;
         }
 
         $stringKey = $this->normalizeKey($key);
 
         $hash = $this->calculateHash($stringKey);
-        $shardIndex = $hash % $this->totalShards;
-        $shardId = $this->shardPrefix . $shardIndex;
+        $shardIndex = $hash % $totalShards;
+        $shardId = $shardPrefix . $shardIndex;
 
         if ($this->cache && isset($cacheItem)) {
             $cacheItem->set($shardId)->expiresAfter($this->cacheTtl);

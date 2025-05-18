@@ -29,7 +29,7 @@ composer require elrise/doctrine-shard-manager
 ```php
 // config/bundles.php
 return [
-    Elrise\Bundle\DoctrineShardManager\ElriseDoctrineShardManagerBundle::class => ['all' => true],
+    Elrise\Bundle\DoctrineShardManager\ElriseDoctrineShardBundle::class => ['all' => true],
 ];
 ```
 

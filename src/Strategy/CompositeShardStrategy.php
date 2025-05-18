@@ -14,11 +14,13 @@ use RuntimeException;
 class CompositeShardStrategy implements ShardStrategyInterface
 {
     public function __construct(
-        private array $strategies,
+        private iterable $strategies,
         private ?CacheItemPoolInterface $cache = null,
         private int $cacheTtl = 3600,
         private ?LoggerInterface $logger = null,
     ) {
+        $strategies = iterator_to_array($strategies);
+
         if (empty($strategies)) {
             throw new InvalidArgumentException('At least one shard strategy must be provided');
         }
@@ -34,7 +36,7 @@ class CompositeShardStrategy implements ShardStrategyInterface
         }
     }
 
-    public function resolveShardId(mixed $key): ?string
+    public function resolveShardId(mixed $key, array $options = []): ?string
     {
         $cacheKey = $this->getCacheKey($key);
 

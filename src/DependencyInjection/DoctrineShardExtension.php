@@ -13,17 +13,21 @@ class DoctrineShardExtension extends Extension
 {
     public function load(array $configs, ContainerBuilder $container): void
     {
+        // Загрузка service.yaml
+        $loader = new YamlFileLoader($container, new FileLocator(__DIR__ . '/../Resources/config'));
+        $loader->load('services.yaml');
+
         $configuration = new Configuration();
         $config = $this->processConfiguration($configuration, $configs);
 
         // Настройка параметров
+
         $container->setParameter('shard.shard_ranges', $config['shard_ranges']);
         $container->setParameter('shard.sharding_configs', $config['sharding_configs']);
-        $container->setParameter('shard.connections', $config['connections']);
-        $container->setParameter('shard.entity_managers', $config['entity_managers']);
+    }
 
-        // Загрузка service.yaml
-        $loader = new YamlFileLoader($container, new FileLocator(__DIR__ . '/../Resources/config'));
-        $loader->load('services.yaml');
+    public function getAlias(): string
+    {
+        return 'doctrine_shard';
     }
 }

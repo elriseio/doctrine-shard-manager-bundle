@@ -10,11 +10,12 @@ use RuntimeException;
 
 class ShardConnectionManager implements ShardConnectionManagerInterface
 {
-    private ?Connection $currentConnection = null;
+    private ?Connection $currentConnection;
 
-    public function __construct(private array $connections)
+    public function __construct(
+        private array $connections = [],
+    )
     {
-        $this->connections = $connections;
         // Можно выбрать дефолтный connection, если хочешь
         $this->currentConnection = reset($connections) ?: null;
     }
@@ -22,6 +23,11 @@ class ShardConnectionManager implements ShardConnectionManagerInterface
     public function getConnectionForShard(string $shardId): Connection
     {
         if (!isset($this->connections[$shardId])) {
+            if ($this->currentConnection) {
+                // Если у нас есть текущий connection, то можно его использовать
+                return $this->currentConnection;
+            }
+
             throw new RuntimeException("Missing connection for shard '$shardId'");
         }
 

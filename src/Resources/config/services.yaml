@@ -4,7 +4,7 @@ services:
         autoconfigure: true
 
     Elrise\Bundle\DoctrineShardManager\Strategy\:
-        resource: '../src/Strategy/*'
+        resource: '../../Strategy/*'
         public: false
 
     Elrise\Bundle\DoctrineShardManager\Strategy\HashShardStrategy:
@@ -33,22 +33,18 @@ services:
                 hash: '@Elrise\Bundle\DoctrineShardManager\Strategy\HashShardStrategy'
                 range: '@Elrise\Bundle\DoctrineShardManager\Strategy\RangeShardStrategy'
                 composite: '@Elrise\Bundle\DoctrineShardManager\Strategy\CompositeShardStrategy'
+                uuid: '@Elrise\Bundle\DoctrineShardManager\Strategy\UuidShardStrategy'
             $shardingConfigs: '%shard.sharding_configs%'
             $defaultStrategy: 'hash'
 
     Elrise\Bundle\DoctrineShardManager\Manager\ShardConnectionManager:
-        arguments:
-            $connections: '%shard.connections%'
-
     Elrise\Bundle\DoctrineShardManager\Manager\EntityManagerProxy:
-        arguments:
-            $entityManagers: '%shard.entity_managers%'
 
     Elrise\Bundle\DoctrineShardManager\Context\ShardContext:
         arguments:
-            $resolver: '@Elrise\Bundle\DoctrineShardManager\Resolver\ShardResolver'
-            $connectionManager: '@Elrise\Bundle\DoctrineShardManager\Manager\ShardConnectionManager'
-            $entityManagerProxy: '@Elrise\Bundle\DoctrineShardManager\Manager\EntityManagerProxy'
+            $resolver: '@Elrise\Bundle\DoctrineShardManager\Contract\ShardResolverInterface'
+            $connectionManager: '@Elrise\Bundle\DoctrineShardManager\Contract\ShardConnectionManagerInterface'
+            $entityManagerProxy: '@Elrise\Bundle\DoctrineShardManager\Contract\EntityManagerProxyInterface'
 
     Elrise\Bundle\DoctrineShardManager\Repository\ShardedRepository:
         arguments:
@@ -58,12 +54,10 @@ services:
     Elrise\Bundle\DoctrineShardManager\Contract\ShardResolverInterface: '@Elrise\Bundle\DoctrineShardManager\Resolver\ShardResolver'
     Elrise\Bundle\DoctrineShardManager\Contract\ShardConnectionManagerInterface: '@Elrise\Bundle\DoctrineShardManager\Manager\ShardConnectionManager'
     Elrise\Bundle\DoctrineShardManager\Contract\EntityManagerProxyInterface: '@Elrise\Bundle\DoctrineShardManager\Manager\EntityManagerProxy'
+    Elrise\Bundle\DoctrineShardManager\Contract\ShardContextInterface: '@Elrise\Bundle\DoctrineShardManager\Context\ShardContext'
 
 parameters:
-    shard.range.range_tables:
-        - { min: 0, max: 999, shard: 'shard_0' }
     shard.sharding_configs: { }
-    shard.connections: { }
-    shard.entity_managers: { }
+    shard.range.range_tables: { }
     shard.uuid.total_shards: 4
     shard.hash.total_shards: 4

@@ -45,7 +45,11 @@ class HashShardStrategyTest extends TestCase
         $cache = $this->createMock(CacheItemPoolInterface::class);
         $cache->method('getItem')->willReturn($cacheItem);
 
-        $strategy = new HashShardStrategy(10, 'shard_', $cache);
+        $strategy = new HashShardStrategy(
+            totalShards: 10,
+            shardPrefix: 'shard_',
+            cache: $cache
+        );
 
         $shard = $strategy->resolveShardId($key);
 
@@ -67,7 +71,12 @@ class HashShardStrategyTest extends TestCase
         $cache->method('getItem')->willReturn($cacheItem);
         $cache->expects($this->once())->method('save');
 
-        $strategy = new HashShardStrategy(4, 'shard_', $cache, 60);
+        $strategy = new HashShardStrategy(
+            totalShards: 4,
+            shardPrefix: 'shard_',
+            cacheTtl: 60,
+            cache: $cache
+        );
         $strategy->resolveShardId($key);
     }
 

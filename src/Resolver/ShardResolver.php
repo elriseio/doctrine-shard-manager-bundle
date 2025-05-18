@@ -37,6 +37,7 @@ class ShardResolver implements ShardResolverInterface
             if (!$attributes) {
                 throw new RuntimeException("No sharding info found for $entityClass");
             }
+
             /** @var Sharding $sharding */
             $sharding = $attributes[0]->newInstance();
             $strategyName = $sharding->strategy;
@@ -65,6 +66,7 @@ class ShardResolver implements ShardResolverInterface
 
     private function extractShardingKey(object $entity, string|array $key)
     {
+
         if (is_array($key)) {
             // Если у тебя составной ключ (например, ['clientId', 'userId'])
             $values = [];
@@ -90,6 +92,7 @@ class ShardResolver implements ShardResolverInterface
         if (property_exists($entity, $key)) {
             return $entity->$key;
         }
+        dump();
         throw new RuntimeException("Can't extract sharding key '$key'");
     }
 }

@@ -15,7 +15,7 @@ class EntityManagerProxy implements EntityManagerProxyInterface
 
     public function __construct(
         private ShardConnectionManagerInterface $connectionManager,
-        private array $entityManagers, // [shardId => EntityManagerInterface]
+        private array $entityManagers = [],
     ) {
         $this->currentEntityManager = reset($entityManagers) ?: null;
     }
@@ -26,6 +26,11 @@ class EntityManagerProxy implements EntityManagerProxyInterface
     public function forShard(string $shardId): EntityManagerInterface
     {
         if (!isset($this->entityManagers[$shardId])) {
+            if($this->currentEntityManager) {
+                // Если у нас есть текущий EntityManager, то можно его использовать
+                return $this->currentEntityManager;
+            }
+
             throw new RuntimeException("Missing EntityManager for shard '$shardId'");
         }
 
