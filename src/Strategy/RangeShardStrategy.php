@@ -84,37 +84,19 @@ class RangeShardStrategy implements ShardStrategyInterface
         $ranges = [];
 
         foreach ($rangeTable as $rangeConfig) {
-            // Поддержка двух форматов: строка "min-max" или массив ['min' => ..., 'max' => ..., 'shard' => ...]
-            if (is_string($rangeConfig) && str_contains($rangeConfig, '-')) {
-                [$min, $max] = explode('-', $rangeConfig, 2);
-                $shard = $rangeConfig['shard'] ?? (string) array_key_last($rangeTable);
-            } elseif (is_array($rangeConfig) && isset($rangeConfig['min'], $rangeConfig['max'], $rangeConfig['shard'])) {
-                $min = $rangeConfig['min'];
-                $max = $rangeConfig['max'];
-                $shard = $rangeConfig['shard'];
-            } else {
+            if (!is_array($rangeConfig) || !isset($rangeConfig['shard'])) {
                 throw new \InvalidArgumentException('Invalid range format');
             }
 
-            if (!is_numeric($min)) {
-                $min = strtotime((string) $min);
-            }
-            if (!is_numeric($max)) {
-                $max = strtotime((string) $max);
-            }
-
-            if (!is_numeric($min) || !is_numeric($max)) {
-                throw new \InvalidArgumentException("Invalid range values: min=$min, max=$max");
-            }
-
-            $min = (float) $min;
-            $max = (float) $max;
+            $min = $this->normalizeBoundary($rangeConfig['min'] ?? null, -INF);
+            $max = $this->normalizeBoundary($rangeConfig['max'] ?? null, INF);
+            $shard = $rangeConfig['shard'];
 
             if ($min > $max) {
                 throw new \InvalidArgumentException("Range min ($min) > max ($max)");
             }
 
-            if (!is_string($shard) || empty($shard)) {
+            if (!is_string($shard) || trim($shard) === '') {
                 throw new \InvalidArgumentException('Shard must be a non-empty string');
             }
 
@@ -122,10 +104,8 @@ class RangeShardStrategy implements ShardStrategyInterface
             $this->uniqueShards[$shard] = true;
         }
 
-        // Проверка пересечений
         $this->checkRangeOverlaps($ranges);
 
-        // Сортировка для бинарного поиска
         usort($ranges, static fn ($a, $b) => $a[0] <=> $b[0]);
         $this->ranges = $ranges;
         $this->uniqueShards = array_keys($this->uniqueShards);
@@ -137,7 +117,7 @@ class RangeShardStrategy implements ShardStrategyInterface
             $current = $ranges[$i];
             $next = $ranges[$i + 1];
 
-            if ($current[1] >= $next[0]) {
+            if ($current[1] > $next[0]) {
                 throw new \InvalidArgumentException("Overlapping ranges: [{$current[0]},{$current[1]}] and [{$next[0]},{$next[1]}]");
             }
         }
@@ -146,7 +126,7 @@ class RangeShardStrategy implements ShardStrategyInterface
     private function validateKey(mixed $key): float
     {
         if ($key instanceof \DateTimeInterface) {
-            return (float) $key->format('U.u');
+            return (float) $key->format('U');
         }
 
         if (is_string($key) && false !== strtotime($key)) {
@@ -170,7 +150,7 @@ class RangeShardStrategy implements ShardStrategyInterface
             $mid = (int) (($left + $right) / 2);
             [$min, $max, $shard] = $this->ranges[$mid];
 
-            if ($key >= $min && $key <= $max) {
+            if ($key >= $min && $key < $max) {
                 return $shard;
             }
 
@@ -182,5 +162,26 @@ class RangeShardStrategy implements ShardStrategyInterface
         }
 
         throw new \RuntimeException("No shard for key $key");
+    }
+
+    private function normalizeBoundary(mixed $value, float $default): float
+    {
+        if ($value === null) {
+            return $default;
+        }
+
+        if (is_numeric($value)) {
+            return (float) $value;
+        }
+
+        if (is_string($value)) {
+            return (float) (new \DateTimeImmutable($value))->format('U');
+        }
+
+        if ($value instanceof \DateTimeInterface) {
+            return (float) $value->format('U');
+        }
+
+        throw new \InvalidArgumentException("Invalid boundary value: " . var_export($value, true));
     }
 }

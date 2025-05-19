@@ -12,6 +12,8 @@ use Elrise\Bundle\DoctrineShardManager\Contract\ShardResolverInterface;
 
 class ShardContext implements ShardContextInterface
 {
+    private ?string $currentShardId = null;
+
     public function __construct(
         private ShardResolverInterface $resolver,
         private ShardConnectionManagerInterface $connectionManager,
@@ -34,7 +36,18 @@ class ShardContext implements ShardContextInterface
         // Получаем правильный EntityManager для этого шарда
         $em = $this->entityManagerProxy->forShard($shardId);
 
-        // Прокидываем EM и shardId в колбэк
-        return $callback($em, $shardId);
+        $this->currentShardId = $shardId;
+
+        try {
+            // Прокидываем EM и shardId в колбэк
+            return $callback($em, $shardId);
+        } finally {
+            $this->currentShardId = null;
+        }
+    }
+
+    public function getCurrentShardId(): ?string
+    {
+        return $this->currentShardId;
     }
 }

@@ -17,4 +17,6 @@ interface ShardContextInterface
      * @return mixed — что вернёт колбэк
      */
     public function withEntity(object $entity, callable $callback): mixed;
+
+    public function getCurrentShardId(): ?string;
 }
