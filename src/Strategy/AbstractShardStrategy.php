@@ -15,7 +15,7 @@ abstract class AbstractShardStrategy implements ShardStrategyInterface
         string $shardPrefix,
         int $shardIndexOffset,
     ): int {
-        if ($shardPrefix === '') {
+        if ('' === $shardPrefix) {
             return -1; // Нет числового индекса
         }
 

@@ -122,6 +122,7 @@ class UuidShardStrategyTest extends TestCase
         $uuid = $strategy->generateUuidWithShard(6);
         $this->assertEquals(6, $strategy->resolveShardIndex($uuid));
     }
+
     private function createStrategy(
         int $totalShards = 16,
         string $prefix = 'shard_',

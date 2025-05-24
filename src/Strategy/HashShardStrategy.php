@@ -69,7 +69,7 @@ final class HashShardStrategy extends AbstractShardStrategy
         $shardId = $this->generateShardId($key);
 
         // Если нет префикса — просто учитываем offset
-        if ($this->config->shardPrefix === '') {
+        if ('' === $this->config->shardPrefix) {
             return -1;
         }
 
@@ -105,6 +105,7 @@ final class HashShardStrategy extends AbstractShardStrategy
         $stringKey = $this->normalizeKey($key);
         $hash = $this->calculateHash($stringKey);
         $shardIndex = ($hash % $this->config->totalShards) + $this->config->shardIndexOffset;
+
         return $this->config->shardPrefix . $shardIndex;
     }
 }

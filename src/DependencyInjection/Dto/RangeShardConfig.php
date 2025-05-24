@@ -23,7 +23,7 @@ final readonly class RangeShardConfig
                 throw new InvalidArgumentException("Missing 'shard' key in range #$index");
             }
 
-            if (!is_string($range['shard']) || trim($range['shard']) === '') {
+            if (!is_string($range['shard']) || '' === trim($range['shard'])) {
                 throw new InvalidArgumentException("Invalid 'shard' value in range #$index");
             }
         }

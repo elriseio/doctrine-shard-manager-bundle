@@ -143,6 +143,7 @@ class HashShardStrategyTest extends TestCase
             $strategy->getCacheKey('abc'),
         );
     }
+
     private function createStrategy(
         int $totalShards,
         string $prefix = 'shard_',

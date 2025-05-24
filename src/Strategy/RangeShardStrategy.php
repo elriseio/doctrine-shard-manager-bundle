@@ -105,7 +105,7 @@ final class RangeShardStrategy extends AbstractShardStrategy
                 throw new InvalidArgumentException("Range min ($min) > max ($max)");
             }
 
-            if (!is_string($shard) || trim($shard) === '') {
+            if (!is_string($shard) || '' === trim($shard)) {
                 throw new InvalidArgumentException('Shard must be a non-empty string');
             }
 
@@ -174,7 +174,7 @@ final class RangeShardStrategy extends AbstractShardStrategy
 
     private function normalizeBoundary(mixed $value, float $default): float
     {
-        if ($value === null) {
+        if (null === $value) {
             return $default;
         }
 

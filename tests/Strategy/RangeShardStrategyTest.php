@@ -227,6 +227,7 @@ class RangeShardStrategyTest extends TestCase
         $this->assertEquals('float', $strategy->resolveShardId(5.5));
         $this->assertEquals('date', $strategy->resolveShardId(strtotime('2024-01-01')));
     }
+
     private function createStrategy(array $rangeTable, int $cacheTtl = 86400, string $shardPrefix = 'shard_'): RangeShardStrategy
     {
         return new RangeShardStrategy(
