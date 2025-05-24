@@ -4,32 +4,29 @@ declare(strict_types=1);
 
 namespace Elrise\Bundle\DoctrineShardManager\Strategy;
 
-use Elrise\Bundle\DoctrineShardManager\Contract\ShardStrategyInterface;
+use Elrise\Bundle\DoctrineShardManager\DependencyInjection\Dto\HashShardConfig;
+use Exception;
+use InvalidArgumentException;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Log\LoggerInterface;
 
-class HashShardStrategy implements ShardStrategyInterface
+final class HashShardStrategy extends AbstractShardStrategy
 {
     public function __construct(
-        private int $totalShards,
-        private string $shardPrefix = 'shard_',
-        private int $cacheTtl = 86400,
+        private HashShardConfig $config,
         private ?CacheItemPoolInterface $cache = null,
         private ?LoggerInterface $logger = null,
     ) {
-        if ($totalShards < 1) {
-            throw new \InvalidArgumentException('Total shards must be greater than 0');
-        }
     }
 
     public function resolveShardId(mixed $key, array $options = []): ?string
     {
         if (null === $key || (is_string($key) && '' === trim($key))) {
-            throw new \InvalidArgumentException('Sharding key cannot be null or empty');
+            throw new InvalidArgumentException('Sharding key cannot be null or empty');
         }
 
-        $totalShards = $options['shardCount'] ?? $this->totalShards;
-        $shardPrefix = $options['shardPrefix'] ?? $this->shardPrefix;
+        $totalShards = $options['shardCount'] ?? $this->config->totalShards;
+        $shardPrefix = $options['shardPrefix'] ?? $this->config->shardPrefix;
 
         $cacheKey = $this->getCacheKey($key);
 
@@ -41,20 +38,16 @@ class HashShardStrategy implements ShardStrategyInterface
                     return $cacheItem->get();
                 }
             }
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $this->logger?->warning("Cache error: {$e->getMessage()}");
 
             return null;
         }
 
-        $stringKey = $this->normalizeKey($key);
-
-        $hash = $this->calculateHash($stringKey);
-        $shardIndex = $hash % $totalShards;
-        $shardId = $shardPrefix.$shardIndex;
+        $shardId = $this->generateShardId($key);
 
         if ($this->cache && isset($cacheItem)) {
-            $cacheItem->set($shardId)->expiresAfter($this->cacheTtl);
+            $cacheItem->set($shardId)->expiresAfter($this->config->cacheTtl);
             $this->cache->save($cacheItem);
         }
 
@@ -63,12 +56,9 @@ class HashShardStrategy implements ShardStrategyInterface
         return $shardId;
     }
 
-    /**
-     * Cache key (md5 of the normalized key).
-     */
     public function getCacheKey(mixed $key): string
     {
-        return 'shard_mapping_'.md5($this->normalizeKey($key));
+        return $this->defaultCacheKey($key, 'shard_mapping_');
     }
 
     /**
@@ -76,10 +66,18 @@ class HashShardStrategy implements ShardStrategyInterface
      */
     public function resolveShardIndex(mixed $key): int
     {
-        $stringKey = $this->normalizeKey($key);
-        $hash = $this->calculateHash($stringKey);
+        $shardId = $this->generateShardId($key);
 
-        return $hash % $this->totalShards;
+        // Если нет префикса — просто учитываем offset
+        if ($this->config->shardPrefix === '') {
+            return -1;
+        }
+
+        return $this->resolveShardIndexFromId(
+            shardId: $shardId,
+            shardPrefix: $this->config->shardPrefix,
+            shardIndexOffset: $this->config->shardIndexOffset,
+        );
     }
 
     /**
@@ -87,45 +85,26 @@ class HashShardStrategy implements ShardStrategyInterface
      */
     public function getTotalShards(): int
     {
-        return $this->totalShards;
-    }
-
-    /**
-     * Normalizes the key for sharding.
-     */
-    private function normalizeKey(mixed $key): string
-    {
-        if (is_object($key) && method_exists($key, '__toString')) {
-            return (string) $key;
-        }
-
-        if (is_scalar($key)) {
-            return (string) $key;
-        }
-
-        if (is_array($key)) {
-            return json_encode($key, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        }
-        throw new \InvalidArgumentException('Unsupported sharding key type: '.gettype($key));
+        return $this->config->totalShards;
     }
 
     /**
      * Calculates a numeric hash.
-     * Uses murmur3f if available, otherwise sha256 (first 8 bytes).
      */
     private function calculateHash(string $key): int
     {
-        if (in_array('murmur3f', hash_algos())) {
-            $hash = hash('murmur3f', $key, true);
-        } else {
-            // SHA256, первые 8 байт
-            $hash = substr(hash('sha256', $key, true), 0, 8);
-        }
-
-        // Always 8 bytes, little-endian unsigned int
+        // Используем только SHA256
+        $hash = substr(hash('sha256', $key, true), 0, 8);
         $unpacked = unpack('P', $hash);
-        $hashInt = $unpacked ? $unpacked[1] : 0;
 
-        return abs((int) $hashInt);
+        return abs((int) ($unpacked[1] ?? 0));
+    }
+
+    private function generateShardId(mixed $key): string
+    {
+        $stringKey = $this->normalizeKey($key);
+        $hash = $this->calculateHash($stringKey);
+        $shardIndex = ($hash % $this->config->totalShards) + $this->config->shardIndexOffset;
+        return $this->config->shardPrefix . $shardIndex;
     }
 }

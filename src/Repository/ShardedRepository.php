@@ -10,7 +10,7 @@ use Doctrine\ORM\Mapping\ClassMetadata;
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardConnectionManagerInterface;
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardResolverInterface;
 
-class ShardedRepository extends EntityRepository
+final class ShardedRepository extends EntityRepository
 {
     public function __construct(
         EntityManagerInterface $em,

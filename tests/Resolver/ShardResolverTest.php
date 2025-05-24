@@ -8,6 +8,7 @@ use Elrise\Bundle\DoctrineShardManager\Attribute\Sharding;
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardStrategyInterface;
 use Elrise\Bundle\DoctrineShardManager\Resolver\ShardResolver;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 class ShardResolverTest extends TestCase
 {
@@ -16,7 +17,7 @@ class ShardResolverTest extends TestCase
         $strategy = new FakeHashStrategy();
         $resolver = new ShardResolver(['hash' => $strategy]);
 
-        $user = new User(5); // 5 % 4 = 1 => shard_1
+        $user = new User(5);
         $shardId = $resolver->resolveShardId($user);
 
         $this->assertEquals('shard_1', $shardId);
@@ -33,12 +34,12 @@ class ShardResolverTest extends TestCase
                 User::class => [
                     'strategy' => 'hash',
                     'key' => 'userId',
-                    'shardCount' => 5, // В конфиге другой count!
+                    'shardCount' => 5,
                 ],
             ],
         );
 
-        $user = new User(5); // 5 % 5 = 0 => shard_0
+        $user = new User(5);
         $shardId = $resolver->resolveShardId($user);
 
         $this->assertEquals('shard_0', $shardId);
@@ -51,7 +52,7 @@ class ShardResolverTest extends TestCase
         $strategy = new FakeHashStrategy();
         $resolver = new ShardResolver(['hash' => $strategy]);
 
-        $user = new UserCompositeKey(2, 7); // (2 + 7) % 10 = 9 => shard_9
+        $user = new UserCompositeKey(2, 7);
         $shardId = $resolver->resolveShardId($user);
 
         $this->assertEquals('shard_9', $shardId);
@@ -61,7 +62,7 @@ class ShardResolverTest extends TestCase
 
     public function testThrowsIfNoAttributeOrConfig(): void
     {
-        $this->expectException(\RuntimeException::class);
+        $this->expectException(RuntimeException::class);
 
         $strategy = new FakeHashStrategy();
         $resolver = new ShardResolver(['hash' => $strategy]);
@@ -79,7 +80,7 @@ class ShardResolverTest extends TestCase
 
     public function testThrowsIfStrategyNotFound(): void
     {
-        $this->expectException(\RuntimeException::class);
+        $this->expectException(RuntimeException::class);
 
         $resolver = new ShardResolver([], [
             User::class => [
@@ -139,7 +140,7 @@ class FakeHashStrategy implements ShardStrategyInterface
         $count = $options['shardCount'] ?? 1;
         $value = is_array($key) ? array_sum($key) : (int) $key;
 
-        return 'shard_'.($value % $count);
+        return 'shard_' . ($value % $count);
     }
 
     public function getTotalShards(): int

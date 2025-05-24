@@ -4,22 +4,26 @@ declare(strict_types=1);
 
 namespace Elrise\Bundle\DoctrineShardManager\Strategy;
 
-use Elrise\Bundle\DoctrineShardManager\Contract\ShardStrategyInterface;
+use DateTimeImmutable;
+use DateTimeInterface;
+use Elrise\Bundle\DoctrineShardManager\DependencyInjection\Dto\RangeShardConfig;
+use Exception;
+use InvalidArgumentException;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 
-class RangeShardStrategy implements ShardStrategyInterface
+final class RangeShardStrategy extends AbstractShardStrategy
 {
-    private array $ranges = []; // [[min, max, shard], ...]
+    private array $ranges = [];
     private array $uniqueShards = [];
 
     public function __construct(
-        array $rangeTable,
-        private int $cacheTtl = 86400,
-        private ?CacheItemPoolInterface $cache = null,
-        private ?LoggerInterface $logger = null,
+        private readonly RangeShardConfig $config,
+        private readonly ?CacheItemPoolInterface $cache = null,
+        private readonly ?LoggerInterface $logger = null,
     ) {
-        $this->initializeRanges($rangeTable);
+        $this->initializeRanges($this->config->rangeTable);
     }
 
     public function resolveShardId(mixed $key, array $options = []): ?string
@@ -41,7 +45,7 @@ class RangeShardStrategy implements ShardStrategyInterface
                     return $cacheItem->get();
                 }
             }
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $this->logger?->warning("Cache error: {$e->getMessage()}");
 
             return null;
@@ -52,11 +56,11 @@ class RangeShardStrategy implements ShardStrategyInterface
 
         // Сохраняем в кэш
         if ($this->cache && isset($cacheItem)) {
-            $cacheItem->set($shard)->expiresAfter($this->cacheTtl);
+            $cacheItem->set($shard)->expiresAfter($this->config->cacheTtl);
             $this->cache->save($cacheItem);
         }
 
-        $this->logger?->debug('Resolved shard for key {key}: {shard}', ['key' => $key, 'shard' => $shard]);
+        $this->logger?->debug('Resolved shard for key {key}: {shard}', ['key' => (string) $key, 'shard' => $shard]);
 
         return $shard;
     }
@@ -64,9 +68,13 @@ class RangeShardStrategy implements ShardStrategyInterface
     public function resolveShardIndex(mixed $key): int
     {
         $key = $this->validateKey($key);
-        $shard = $this->findShard($key);
+        $shardId = $this->findShard($key);
 
-        return array_search($shard, $this->uniqueShards, true);
+        return $this->resolveShardIndexFromId(
+            shardId: $shardId,
+            shardPrefix: $this->config->shardPrefix,
+            shardIndexOffset: $this->config->shardIndexOffset,
+        );
     }
 
     public function getTotalShards(): int
@@ -76,16 +84,17 @@ class RangeShardStrategy implements ShardStrategyInterface
 
     public function getCacheKey(mixed $key): string
     {
-        return 'range_shard_'.md5($key);
+        return $this->defaultCacheKey($key, 'range_shard_');
     }
 
     private function initializeRanges(array $rangeTable): void
     {
+        $this->uniqueShards = [];
         $ranges = [];
 
         foreach ($rangeTable as $rangeConfig) {
             if (!is_array($rangeConfig) || !isset($rangeConfig['shard'])) {
-                throw new \InvalidArgumentException('Invalid range format');
+                throw new InvalidArgumentException('Invalid range format');
             }
 
             $min = $this->normalizeBoundary($rangeConfig['min'] ?? null, -INF);
@@ -93,11 +102,11 @@ class RangeShardStrategy implements ShardStrategyInterface
             $shard = $rangeConfig['shard'];
 
             if ($min > $max) {
-                throw new \InvalidArgumentException("Range min ($min) > max ($max)");
+                throw new InvalidArgumentException("Range min ($min) > max ($max)");
             }
 
             if (!is_string($shard) || trim($shard) === '') {
-                throw new \InvalidArgumentException('Shard must be a non-empty string');
+                throw new InvalidArgumentException('Shard must be a non-empty string');
             }
 
             $ranges[] = [$min, $max, $shard];
@@ -118,31 +127,30 @@ class RangeShardStrategy implements ShardStrategyInterface
             $next = $ranges[$i + 1];
 
             if ($current[1] > $next[0]) {
-                throw new \InvalidArgumentException("Overlapping ranges: [{$current[0]},{$current[1]}] and [{$next[0]},{$next[1]}]");
+                throw new InvalidArgumentException("Overlapping ranges: [{$current[0]},{$current[1]}] and [{$next[0]},{$next[1]}]");
             }
         }
     }
 
-    private function validateKey(mixed $key): float
+    private function validateKey(mixed $key): int
     {
-        if ($key instanceof \DateTimeInterface) {
-            return (float) $key->format('U');
+        if ($key instanceof DateTimeInterface) {
+            return (int) $key->format('U');
         }
 
         if (is_string($key) && false !== strtotime($key)) {
-            return (float) strtotime($key);
+            return (int) strtotime($key);
         }
 
         if (is_numeric($key)) {
-            return (float) $key;
+            return (int) $key;
         }
 
-        throw new \InvalidArgumentException('Key must be numeric, datetime, or parsable date string');
+        throw new InvalidArgumentException('Key must be numeric, datetime, or parsable date string');
     }
 
     private function findShard(float $key): string
     {
-        // Бинарный поиск
         $left = 0;
         $right = count($this->ranges) - 1;
 
@@ -150,7 +158,7 @@ class RangeShardStrategy implements ShardStrategyInterface
             $mid = (int) (($left + $right) / 2);
             [$min, $max, $shard] = $this->ranges[$mid];
 
-            if ($key >= $min && $key < $max) {
+            if ($key >= $min && $key <= $max) {
                 return $shard;
             }
 
@@ -161,7 +169,7 @@ class RangeShardStrategy implements ShardStrategyInterface
             }
         }
 
-        throw new \RuntimeException("No shard for key $key");
+        throw new RuntimeException("No shard for key $key");
     }
 
     private function normalizeBoundary(mixed $value, float $default): float
@@ -175,13 +183,13 @@ class RangeShardStrategy implements ShardStrategyInterface
         }
 
         if (is_string($value)) {
-            return (float) (new \DateTimeImmutable($value))->format('U');
+            return (float) (new DateTimeImmutable($value))->format('U');
         }
 
-        if ($value instanceof \DateTimeInterface) {
+        if ($value instanceof DateTimeInterface) {
             return (float) $value->format('U');
         }
 
-        throw new \InvalidArgumentException("Invalid boundary value: " . var_export($value, true));
+        throw new InvalidArgumentException('Invalid boundary value: ' . var_export($value, true));
     }
 }

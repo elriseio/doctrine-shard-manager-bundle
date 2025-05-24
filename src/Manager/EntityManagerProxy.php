@@ -7,16 +7,16 @@ namespace Elrise\Bundle\DoctrineShardManager\Manager;
 use Doctrine\ORM\EntityManagerInterface;
 use Elrise\Bundle\DoctrineShardManager\Contract\EntityManagerProxyInterface;
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardConnectionManagerInterface;
+use Elrise\Bundle\DoctrineShardManager\Exception\MissingEntityManagerException;
 
-class EntityManagerProxy implements EntityManagerProxyInterface
+final class EntityManagerProxy implements EntityManagerProxyInterface
 {
-    private ?EntityManagerInterface $currentEntityManager;
+    private ?EntityManagerInterface $currentEntityManager = null;
 
     public function __construct(
-        private ShardConnectionManagerInterface $connectionManager,
-        private array $entityManagers = [],
+        private readonly ShardConnectionManagerInterface $connectionManager,
+        private readonly array $entityManagers = [],
     ) {
-        $this->currentEntityManager = reset($entityManagers) ?: null;
     }
 
     /**
@@ -25,37 +25,29 @@ class EntityManagerProxy implements EntityManagerProxyInterface
     public function forShard(string $shardId): EntityManagerInterface
     {
         if (!isset($this->entityManagers[$shardId])) {
-            if ($this->currentEntityManager) {
-                // Если у нас есть текущий EntityManager, то можно его использовать
-                return $this->currentEntityManager;
-            }
-
-            throw new \RuntimeException("Missing EntityManager for shard '$shardId'");
+            throw new MissingEntityManagerException("EntityManager for shard '$shardId' not found.");
         }
 
-        // Переключить текущий Connection (опционально, если важно)
         $this->connectionManager->switchToShard($shardId);
-
-        // Запоминаем активный EntityManager (можно использовать если нужен getCurrent)
         $this->currentEntityManager = $this->entityManagers[$shardId];
 
-        return $this->entityManagers[$shardId];
+        return $this->currentEntityManager;
     }
 
     /**
-     * Получить текущий EntityManager (например, после явного выбора шарда).
+     * Получить текущий EntityManager.
      */
     public function getCurrentEntityManager(): EntityManagerInterface
     {
         if (!$this->currentEntityManager) {
-            throw new \RuntimeException('Current EntityManager is not set');
+            throw new MissingEntityManagerException('Current EntityManager is not set.');
         }
 
         return $this->currentEntityManager;
     }
 
     /**
-     * Получить список всех доступных EntityManager-ов (по shardId).
+     * Получить список всех EntityManager-ов.
      */
     public function getEntityManagers(): array
     {

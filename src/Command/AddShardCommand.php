@@ -13,6 +13,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Throwable;
 
 #[AsCommand(
     name: 'shard:add',
@@ -34,6 +35,7 @@ class AddShardCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $shardId = $input->getArgument('shard');
+
         // 🛡 Защита: нет ни одного шарда
         if (empty($this->entityManagers)) {
             $output->writeln('<comment>Список entity manager-ов пуст. Невозможно добавить шард.</comment>');
@@ -70,6 +72,7 @@ class AddShardCommand extends Command
             foreach ($allMetadata as $meta) {
                 $refl = $meta->getReflectionClass();
                 $attributes = $refl->getAttributes(Sharding::class);
+
                 if (!empty($attributes)) {
                     $filteredMetadata[] = $meta;
                 }
@@ -86,7 +89,7 @@ class AddShardCommand extends Command
             $output->writeln("✅ Шард '$shardId' инициализирован с нужными таблицами.");
 
             return Command::SUCCESS;
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             $output->writeln("<error>Ошибка: {$e->getMessage()}</error>");
 
             return Command::FAILURE;

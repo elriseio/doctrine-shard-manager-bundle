@@ -4,35 +4,33 @@ declare(strict_types=1);
 
 namespace Elrise\Bundle\DoctrineShardManager\Strategy;
 
-use Elrise\Bundle\DoctrineShardManager\Contract\ShardStrategyInterface;
+use Elrise\Bundle\DoctrineShardManager\DependencyInjection\Dto\UuidShardConfig;
+use Exception;
+use InvalidArgumentException;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 
-class UuidShardStrategy implements ShardStrategyInterface
+final class UuidShardStrategy extends AbstractShardStrategy
 {
     private int $shardMask;
 
     public function __construct(
-        private int $totalShards,
-        private string $shardPrefix = 'shard_',
-        private ?CacheItemPoolInterface $cache = null,
-        private int $cacheTtl = 3600,
-        private ?LoggerInterface $logger = null,
-        private int $shardBits = 4, // Количество бит для кодирования шарда
+        private readonly UuidShardConfig $config,
+        private readonly ?CacheItemPoolInterface $cache = null,
+        private readonly ?LoggerInterface $logger = null,
     ) {
-        if ($totalShards < 1) {
-            throw new \InvalidArgumentException('Shard count must be greater than 0');
+        $bits = $this->config->shardBits;
+
+        if ($bits < 1 || $bits > 8) {
+            throw new InvalidArgumentException('Shard bits must be between 1 and 8');
         }
 
-        if ($shardBits < 1 || $shardBits > 8) {
-            throw new \InvalidArgumentException('Shard bits must be between 1 and 8');
+        if ($this->config->totalShards > (1 << $bits)) {
+            throw new InvalidArgumentException("Shard count ({$this->config->totalShards}) exceeds max for $bits bits");
         }
 
-        if ($totalShards > (1 << $shardBits)) {
-            throw new \InvalidArgumentException("Shard count ($totalShards) exceeds maximum for $shardBits bits (".(1 << $shardBits).')');
-        }
-
-        $this->shardMask = (1 << $shardBits) - 1; // Маска для извлечения бит (например, 0b1111 для 4 бит)
+        $this->shardMask = (1 << $bits) - 1; // Маска для извлечения бит (например, 0b1111 для 4 бит)
     }
 
     public function resolveShardId(mixed $key, array $options = []): string
@@ -50,13 +48,13 @@ class UuidShardStrategy implements ShardStrategyInterface
                     return $item->get();
                 }
             }
-        } catch (\Exception $e) {
-            $this->logger?->warning('Cache error: '.$e->getMessage(), ['key' => $key]);
+        } catch (Exception $e) {
+            $this->logger?->warning('Cache error: ' . $e->getMessage(), ['key' => $key]);
         }
 
         // Валидация UUIDv7
         if (!is_string($key) || !preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i', $key)) {
-            throw new \InvalidArgumentException('Expected valid UUIDv7 string as key');
+            throw new InvalidArgumentException('Expected valid UUIDv7 string as key');
         }
 
         // Извлечение шарда из UUID
@@ -65,15 +63,15 @@ class UuidShardStrategy implements ShardStrategyInterface
         $byte9 = hexdec(substr($hex, 18, 2)); // 9-й байт UUID — это clock_seq_low
         $shardIndex = $byte9 & $this->shardMask;
 
-        if ($shardIndex >= $this->totalShards) {
-            throw new \RuntimeException("Shard index $shardIndex exceeds configured shard count $this->totalShards");
+        if ($shardIndex >= $this->config->totalShards) {
+            throw new RuntimeException("Shard index $shardIndex exceeds configured shard count $this->config->totalShards");
         }
 
-        $shardId = $this->shardPrefix.$shardIndex;
+        $shardId = $this->config->shardPrefix . $shardIndex;
 
         // Сохранение в кэш
         if ($this->cache && isset($item)) {
-            $item->set($shardId)->expiresAfter($this->cacheTtl);
+            $item->set($shardId)->expiresAfter($this->config->cacheTtl);
             $this->cache->save($item);
         }
 
@@ -86,17 +84,21 @@ class UuidShardStrategy implements ShardStrategyInterface
     {
         $shardId = $this->resolveShardId($key, $options);
 
-        return (int) preg_replace('/^'.preg_quote($this->shardPrefix, '/').'/', '', $shardId);
+        return $this->resolveShardIndexFromId(
+            $shardId,
+            $this->config->shardPrefix,
+            $this->config->shardIndexOffset,
+        );
     }
 
     public function getTotalShards(): int
     {
-        return $this->totalShards;
+        return $this->config->totalShards;
     }
 
     public function getCacheKey(mixed $key): string
     {
-        return 'uuid_shard_'.md5((string) $key);
+        return $this->defaultCacheKey($key, 'uuid_shard_');
     }
 
     /**
@@ -108,8 +110,8 @@ class UuidShardStrategy implements ShardStrategyInterface
      */
     public function generateUuidWithShard(int $shardIndex): string
     {
-        if ($shardIndex < 0 || $shardIndex >= $this->totalShards) {
-            throw new \InvalidArgumentException("Invalid shard index: $shardIndex");
+        if ($shardIndex < 0 || $shardIndex >= $this->config->totalShards) {
+            throw new InvalidArgumentException("Invalid shard index: $shardIndex");
         }
 
         // 1. timestamp (в миллисекундах), 48 бит = 12 hex

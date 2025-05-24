@@ -10,7 +10,7 @@ use Elrise\Bundle\DoctrineShardManager\Contract\ShardConnectionManagerInterface;
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardContextInterface;
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardResolverInterface;
 
-class ShardContext implements ShardContextInterface
+final class ShardContext implements ShardContextInterface
 {
     private ?string $currentShardId = null;
 

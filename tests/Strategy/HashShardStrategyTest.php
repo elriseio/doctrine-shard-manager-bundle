@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Elrise\Bundle\DoctrineShardManager\Tests\Strategy;
 
+use Elrise\Bundle\DoctrineShardManager\DependencyInjection\Dto\HashShardConfig;
 use Elrise\Bundle\DoctrineShardManager\Strategy\HashShardStrategy;
+use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use Psr\Cache\CacheItemInterface;
 use Psr\Cache\CacheItemPoolInterface;
@@ -13,7 +15,7 @@ class HashShardStrategyTest extends TestCase
 {
     public function testResolveShardIdReturnsConsistentShard(): void
     {
-        $strategy = new HashShardStrategy(8);
+        $strategy = $this->createStrategy(8);
 
         $key1 = 'user_123';
         $key2 = 456789;
@@ -45,9 +47,8 @@ class HashShardStrategyTest extends TestCase
         $cache->method('getItem')->willReturn($cacheItem);
 
         $strategy = new HashShardStrategy(
-            totalShards: 10,
-            shardPrefix: 'shard_',
-            cache: $cache
+            new HashShardConfig(10, 'shard_', 60),
+            $cache,
         );
 
         $shard = $strategy->resolveShardId($key);
@@ -61,49 +62,46 @@ class HashShardStrategyTest extends TestCase
 
         $cacheItem = $this->createMock(CacheItemInterface::class);
         $cacheItem->method('isHit')->willReturn(false);
-
-        // Verify that setting the value in the cache is called
         $cacheItem->expects($this->once())->method('set')->willReturn($cacheItem);
         $cacheItem->expects($this->once())->method('expiresAfter');
 
         $cache = $this->createMock(CacheItemPoolInterface::class);
         $cache->method('getItem')->willReturn($cacheItem);
-        $cache->expects($this->once())->method('save');
+        $cache->expects($this->once())->method('save')->with($cacheItem);
 
         $strategy = new HashShardStrategy(
-            totalShards: 4,
-            shardPrefix: 'shard_',
-            cacheTtl: 60,
-            cache: $cache
+            new HashShardConfig(4, 'shard_', 60),
+            $cache,
         );
+
         $strategy->resolveShardId($key);
     }
 
     public function testResolveShardIdThrowsOnInvalidTotalShards(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
-        new HashShardStrategy(0);
+        $this->expectException(InvalidArgumentException::class);
+        new HashShardConfig(0);
     }
 
     public function testResolveShardIdThrowsOnNullKey(): void
     {
-        $strategy = new HashShardStrategy(2);
-        $this->expectException(\InvalidArgumentException::class);
+        $strategy = $this->createStrategy(2);
+        $this->expectException(InvalidArgumentException::class);
         $strategy->resolveShardId(null);
     }
 
     public function testResolveShardIdThrowsOnEmptyStringKey(): void
     {
-        $strategy = new HashShardStrategy(2);
-        $this->expectException(\InvalidArgumentException::class);
+        $strategy = $this->createStrategy(2);
+        $this->expectException(InvalidArgumentException::class);
         $strategy->resolveShardId('');
     }
 
     public function testResolveShardIdThrowsOnUnsupportedKeyType(): void
     {
-        $strategy = new HashShardStrategy(2);
+        $strategy = $this->createStrategy(2);
         $resource = fopen('php://memory', 'r');
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
         $strategy->resolveShardId($resource);
         fclose($resource);
     }
@@ -111,19 +109,19 @@ class HashShardStrategyTest extends TestCase
     public function testResolveShardIdObjectWithToString(): void
     {
         $obj = new class {
-            public function __toString()
+            public function __toString(): string
             {
                 return 'my-object';
             }
         };
-        $strategy = new HashShardStrategy(3);
+        $strategy = $this->createStrategy(3);
         $shard = $strategy->resolveShardId($obj);
         $this->assertMatchesRegularExpression('/^shard_\d+$/', $shard);
     }
 
     public function testResolveShardIndexReturnsInteger(): void
     {
-        $strategy = new HashShardStrategy(5);
+        $strategy = $this->createStrategy(5);
         $index = $strategy->resolveShardIndex('foo');
         $this->assertIsInt($index);
         $this->assertGreaterThanOrEqual(0, $index);
@@ -132,8 +130,30 @@ class HashShardStrategyTest extends TestCase
 
     public function testResolveShardIdWithCustomShardPrefix(): void
     {
-        $strategy = new HashShardStrategy(4, 'custom_');
+        $strategy = $this->createStrategy(4, 'custom_');
         $shardId = $strategy->resolveShardId('test_key');
         $this->assertMatchesRegularExpression('/^custom_[0-3]$/', $shardId);
+    }
+
+    public function testGetCacheKeyIsDeterministic(): void
+    {
+        $strategy = $this->createStrategy(4);
+        $this->assertEquals(
+            $strategy->getCacheKey('abc'),
+            $strategy->getCacheKey('abc'),
+        );
+    }
+    private function createStrategy(
+        int $totalShards,
+        string $prefix = 'shard_',
+        ?CacheItemPoolInterface $cache = null,
+    ): HashShardStrategy {
+        return new HashShardStrategy(
+            new HashShardConfig(
+                totalShards: $totalShards,
+                shardPrefix: $prefix,
+            ),
+            $cache,
+        );
     }
 }
