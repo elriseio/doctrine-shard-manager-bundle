@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Elrise\Bundle\DoctrineShardManager\DependencyInjection;
+namespace Elrise\Bundle\DoctrineShardManager\Config;
 
-use Elrise\Bundle\DoctrineShardManager\DependencyInjection\Dto\HashShardConfig;
-use Elrise\Bundle\DoctrineShardManager\DependencyInjection\Dto\RangeShardConfig;
-use Elrise\Bundle\DoctrineShardManager\DependencyInjection\Dto\UuidShardConfig;
+use Elrise\Bundle\DoctrineShardManager\Config\Dto\HashShardConfig;
+use Elrise\Bundle\DoctrineShardManager\Config\Dto\RangeShardConfig;
+use Elrise\Bundle\DoctrineShardManager\Config\Dto\UuidShardConfig;
 
 final readonly class ShardConfigFactory
 {

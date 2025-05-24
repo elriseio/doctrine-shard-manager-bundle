@@ -25,10 +25,10 @@ class ShardResolverListener
     {
         $entity = $args->getObject();
 
-        // Определяем shardId через резолвер
+        // Determine shardId using the resolver
         $shardId = $this->shardResolver->resolveShardId($entity);
 
-        // Переключаемся на нужный shard в connection manager
+        // Switch to the required shard in the connection manager
         $this->connectionManager->switchToShard($shardId);
     }
 }

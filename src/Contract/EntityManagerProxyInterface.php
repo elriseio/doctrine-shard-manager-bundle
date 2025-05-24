@@ -9,17 +9,17 @@ use Doctrine\ORM\EntityManagerInterface;
 interface EntityManagerProxyInterface
 {
     /**
-     * Получить EntityManager для конкретного шарда.
+     * Get the EntityManager for a specific shard.
      */
     public function forShard(string $shardId): EntityManagerInterface;
 
     /**
-     * Получить текущий активный EntityManager (если реализовано состояние).
+     * Get the currently active EntityManager (if state is implemented).
      */
     public function getCurrentEntityManager(): EntityManagerInterface;
 
     /**
-     * Получить список всех EntityManager-ов.
+     * Get a list of all EntityManagers.
      *
      * @return array<string, EntityManagerInterface>
      */

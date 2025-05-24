@@ -6,7 +6,7 @@ namespace Elrise\Bundle\DoctrineShardManager\Tests\Strategy;
 
 use DateTime;
 use DateTimeImmutable;
-use Elrise\Bundle\DoctrineShardManager\DependencyInjection\Dto\RangeShardConfig;
+use Elrise\Bundle\DoctrineShardManager\Config\Dto\RangeShardConfig;
 use Elrise\Bundle\DoctrineShardManager\Strategy\RangeShardStrategy;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;

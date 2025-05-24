@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Elrise\Bundle\DoctrineShardManager\Tests\Strategy;
 
-use Elrise\Bundle\DoctrineShardManager\DependencyInjection\Dto\UuidShardConfig;
+use Elrise\Bundle\DoctrineShardManager\Config\Dto\UuidShardConfig;
 use Elrise\Bundle\DoctrineShardManager\Strategy\UuidShardStrategy;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;

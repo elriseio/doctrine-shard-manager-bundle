@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Elrise\Bundle\DoctrineShardManager\DependencyInjection;
+namespace Elrise\Bundle\DoctrineShardManager\Config;
 
 final class ShardConfigConverter
 {

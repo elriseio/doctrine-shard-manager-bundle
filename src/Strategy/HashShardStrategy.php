@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Elrise\Bundle\DoctrineShardManager\Strategy;
 
-use Elrise\Bundle\DoctrineShardManager\DependencyInjection\Dto\HashShardConfig;
+use Elrise\Bundle\DoctrineShardManager\Config\Dto\HashShardConfig;
 use Exception;
 use InvalidArgumentException;
 use Psr\Cache\CacheItemPoolInterface;
@@ -24,9 +24,6 @@ final class HashShardStrategy extends AbstractShardStrategy
         if (null === $key || (is_string($key) && '' === trim($key))) {
             throw new InvalidArgumentException('Sharding key cannot be null or empty');
         }
-
-        $totalShards = $options['shardCount'] ?? $this->config->totalShards;
-        $shardPrefix = $options['shardPrefix'] ?? $this->config->shardPrefix;
 
         $cacheKey = $this->getCacheKey($key);
 
@@ -61,9 +58,6 @@ final class HashShardStrategy extends AbstractShardStrategy
         return $this->defaultCacheKey($key, 'shard_mapping_');
     }
 
-    /**
-     * Get the numeric shard index (e.g., for internal purposes).
-     */
     public function resolveShardIndex(mixed $key): int
     {
         $shardId = $this->generateShardId($key);
@@ -80,17 +74,11 @@ final class HashShardStrategy extends AbstractShardStrategy
         );
     }
 
-    /**
-     * Get the total number of shards.
-     */
     public function getTotalShards(): int
     {
         return $this->config->totalShards;
     }
 
-    /**
-     * Calculates a numeric hash.
-     */
     private function calculateHash(string $key): int
     {
         // Используем только SHA256

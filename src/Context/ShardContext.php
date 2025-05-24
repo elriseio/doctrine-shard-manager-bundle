@@ -22,7 +22,7 @@ final class ShardContext implements ShardContextInterface
     }
 
     /**
-     * Выполнить callback в контексте нужного шарда (connection + EM).
+     * Execute a callback in the context of the required shard (connection + EM).
      *
      * @param callable(EntityManagerInterface, string): mixed $callback
      */
@@ -30,16 +30,16 @@ final class ShardContext implements ShardContextInterface
     {
         $shardId = $this->resolver->resolveShardId($entity);
 
-        // Переключаемся на нужный connection (если у тебя пул коннектов)
+        // Switch to the required connection (if you have a connection pool)
         $this->connectionManager->switchToShard($shardId);
 
-        // Получаем правильный EntityManager для этого шарда
+        // Get the correct EntityManager for this shard
         $em = $this->entityManagerProxy->forShard($shardId);
 
         $this->currentShardId = $shardId;
 
         try {
-            // Прокидываем EM и shardId в колбэк
+            // Pass EM and shardId to the callback
             return $callback($em, $shardId);
         } finally {
             $this->currentShardId = null;

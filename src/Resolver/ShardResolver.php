@@ -9,10 +9,10 @@ use Elrise\Bundle\DoctrineShardManager\Contract\ShardResolverInterface;
 use ReflectionClass;
 use RuntimeException;
 
-final class ShardResolver implements ShardResolverInterface
+final readonly class ShardResolver implements ShardResolverInterface
 {
     public function __construct(
-        private array $strategies, // ['hash' => ..., 'range' => ...]
+        private array $strategies,
         private array $shardingConfigs = [],
         private string $defaultStrategy = 'hash',
     ) {
@@ -22,7 +22,6 @@ final class ShardResolver implements ShardResolverInterface
     {
         $entityClass = get_class($entity);
 
-        // 1. Конфиг есть?
         if (isset($this->shardingConfigs[$entityClass])) {
             $conf = $this->shardingConfigs[$entityClass];
             $strategyName = $conf['strategy'] ?? $this->defaultStrategy;
@@ -30,7 +29,6 @@ final class ShardResolver implements ShardResolverInterface
             $shardCount = $conf['shardCount'] ?? 1;
             $ranges = $conf['ranges'] ?? [];
         } else {
-            // 2. Парсим твой аттрибут
             $reflection = new ReflectionClass($entityClass);
             $attributes = $reflection->getAttributes(Sharding::class);
 
@@ -48,7 +46,6 @@ final class ShardResolver implements ShardResolverInterface
 
         $shardKey = $this->extractShardingKey($entity, $key);
 
-        // Собираем опции для стратегии (можно расширять по мере необходимости)
         $options = [
             'shardCount' => $shardCount,
             'ranges' => $ranges,
@@ -60,14 +57,12 @@ final class ShardResolver implements ShardResolverInterface
             throw new RuntimeException("Unknown sharding strategy: $strategyName");
         }
 
-        // Прокидываем key и options в стратегию (лучше всего resolveShardId($key, $options))
         return $strategy->resolveShardId($shardKey, $options);
     }
 
     private function extractShardingKey(object $entity, string|array $key)
     {
         if (is_array($key)) {
-            // Если у тебя составной ключ (например, ['clientId', 'userId'])
             $values = [];
 
             foreach ($key as $k) {

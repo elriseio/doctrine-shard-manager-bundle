@@ -19,9 +19,6 @@ final class EntityManagerProxy implements EntityManagerProxyInterface
     ) {
     }
 
-    /**
-     * Получить EntityManager для конкретного шарда.
-     */
     public function forShard(string $shardId): EntityManagerInterface
     {
         if (!isset($this->entityManagers[$shardId])) {
@@ -34,9 +31,6 @@ final class EntityManagerProxy implements EntityManagerProxyInterface
         return $this->currentEntityManager;
     }
 
-    /**
-     * Получить текущий EntityManager.
-     */
     public function getCurrentEntityManager(): EntityManagerInterface
     {
         if (!$this->currentEntityManager) {
@@ -46,9 +40,6 @@ final class EntityManagerProxy implements EntityManagerProxyInterface
         return $this->currentEntityManager;
     }
 
-    /**
-     * Получить список всех EntityManager-ов.
-     */
     public function getEntityManagers(): array
     {
         return $this->entityManagers;

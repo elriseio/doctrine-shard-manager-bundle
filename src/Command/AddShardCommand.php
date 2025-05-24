@@ -17,36 +17,34 @@ use Throwable;
 
 #[AsCommand(
     name: 'shard:add',
-    description: 'Добавляет новый шард и инициализирует его схему',
+    description: 'Adds a new shard and initializes its schema',
 )]
 class AddShardCommand extends Command
 {
     public function __construct(
-        private readonly array $entityManagers = [], // id => EM
+        private readonly array $entityManagers = [],
     ) {
         parent::__construct();
     }
 
     protected function configure(): void
     {
-        $this->addArgument('shard', InputArgument::REQUIRED, 'ID шарда (например, shard_3)');
+        $this->addArgument('shard', InputArgument::REQUIRED, 'Shard ID (e.g., shard_3)');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $shardId = $input->getArgument('shard');
 
-        // 🛡 Защита: нет ни одного шарда
         if (empty($this->entityManagers)) {
-            $output->writeln('<comment>Список entity manager-ов пуст. Невозможно добавить шард.</comment>');
+            $output->writeln('<comment>The list of entity managers is empty. Unable to add shard.</comment>');
 
-            return Command::SUCCESS; // или Command::FAILURE — по ситуации
+            return Command::SUCCESS;
         }
 
-        // 🛡 Проверка: шард есть?
         if (!isset($this->entityManagers[$shardId])) {
             $available = implode(', ', array_keys($this->entityManagers));
-            $output->writeln("<error>Шард '$shardId' не найден. Доступные: [$available]</error>");
+            $output->writeln("<error>Shard '$shardId' not found. Available: [$available]</error>");
 
             return Command::FAILURE;
         }
@@ -56,13 +54,13 @@ class AddShardCommand extends Command
         $connection = $em->getConnection();
 
         if (!$connection instanceof Connection) {
-            $output->writeln("<error>Подключение для '$shardId' не является Doctrine\DBAL\Connection.</error>");
+            $output->writeln("<error>Connection for '$shardId' is not a Doctrine\\DBAL\\Connection.</error>");
 
             return Command::FAILURE;
         }
 
         try {
-            $output->writeln("⏳ Подключение к '$shardId'...");
+            $output->writeln("⏳ Connecting to '$shardId'...");
 
             $tool = new SchemaTool($em);
             $allMetadata = $em->getMetadataFactory()->getAllMetadata();
@@ -79,18 +77,18 @@ class AddShardCommand extends Command
             }
 
             if (empty($filteredMetadata)) {
-                $output->writeln("<comment>Нет шардируемых сущностей для '$shardId'.</comment>");
+                $output->writeln("<comment>No sharded entities for '$shardId'.</comment>");
 
                 return Command::SUCCESS;
             }
 
-            $output->writeln('📐 Применяем схему для шардируемых сущностей...');
+            $output->writeln('📐 Applying schema for sharded entities...');
             $tool->updateSchema($filteredMetadata, true);
-            $output->writeln("✅ Шард '$shardId' инициализирован с нужными таблицами.");
+            $output->writeln("✅ Shard '$shardId' initialized with required tables.");
 
             return Command::SUCCESS;
         } catch (Throwable $e) {
-            $output->writeln("<error>Ошибка: {$e->getMessage()}</error>");
+            $output->writeln("<error>Error: {$e->getMessage()}</error>");
 
             return Command::FAILURE;
         }

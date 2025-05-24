@@ -2,16 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Elrise\Bundle\DoctrineShardManager\DependencyInjection\Dto;
+namespace Elrise\Bundle\DoctrineShardManager\Config\Dto;
 
-use DateTimeInterface;
 use InvalidArgumentException;
 
 final readonly class RangeShardConfig
 {
-    /**
-     * @param array<int, array{min: int|float|string|DateTimeInterface|null, max: int|float|string|DateTimeInterface|null, shard: string}> $rangeTable
-     */
     public function __construct(
         public array $rangeTable,
         public int $shardIndexOffset = 0,

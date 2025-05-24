@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Elrise\Bundle\DoctrineShardManager\Tests\Strategy;
 
-use Elrise\Bundle\DoctrineShardManager\DependencyInjection\Dto\HashShardConfig;
+use Elrise\Bundle\DoctrineShardManager\Config\Dto\HashShardConfig;
 use Elrise\Bundle\DoctrineShardManager\Strategy\HashShardStrategy;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;

@@ -9,14 +9,17 @@ use Doctrine\ORM\EntityManagerInterface;
 interface ShardContextInterface
 {
     /**
-     * Выполнить callback в контексте нужного шарда (connection + EM).
+     * Execute a callback in the context of the required shard (connection + EntityManager).
      *
-     * @param object $entity — шард-ключ (например, userId или partitionId)
-     * @param callable(EntityManagerInterface, string): mixed $callback — колбэк, которому передаётся EntityManager и shardId
-     *
-     * @return mixed — что вернёт колбэк
+     * @param object $entity Shard key (for example, userId or partitionId)
+     * @param callable(EntityManagerInterface, string): mixed $callback Callback that receives the EntityManager and shardId
      */
     public function withEntity(object $entity, callable $callback): mixed;
 
+    /**
+     * Get the current shard ID.
+     *
+     * @return string|null The current shard ID or null if not set
+     */
     public function getCurrentShardId(): ?string;
 }

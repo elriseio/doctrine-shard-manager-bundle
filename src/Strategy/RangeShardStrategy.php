@@ -6,7 +6,7 @@ namespace Elrise\Bundle\DoctrineShardManager\Strategy;
 
 use DateTimeImmutable;
 use DateTimeInterface;
-use Elrise\Bundle\DoctrineShardManager\DependencyInjection\Dto\RangeShardConfig;
+use Elrise\Bundle\DoctrineShardManager\Config\Dto\RangeShardConfig;
 use Exception;
 use InvalidArgumentException;
 use Psr\Cache\CacheItemPoolInterface;
@@ -33,8 +33,6 @@ final class RangeShardStrategy extends AbstractShardStrategy
         }
 
         $key = $this->validateKey($key);
-
-        // Проверяем кэш
         $cacheKey = $this->getCacheKey((string) $key);
 
         try {
@@ -51,10 +49,8 @@ final class RangeShardStrategy extends AbstractShardStrategy
             return null;
         }
 
-        // Поиск диапазона
         $shard = $this->findShard($key);
 
-        // Сохраняем в кэш
         if ($this->cache && isset($cacheItem)) {
             $cacheItem->set($shard)->expiresAfter($this->config->cacheTtl);
             $this->cache->save($cacheItem);
