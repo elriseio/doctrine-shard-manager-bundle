@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Elrise\Bundle\DoctrineShardManager\Config\Dto;
 
-use InvalidArgumentException;
-
 final readonly class UuidShardConfig
 {
     public function __construct(
@@ -16,7 +14,7 @@ final readonly class UuidShardConfig
         public string $shardPrefix = 'shard_',
     ) {
         if ($this->totalShards < 1) {
-            throw new InvalidArgumentException('Total shards must be greater than 0');
+            throw new \InvalidArgumentException('Total shards must be greater than 0');
         }
     }
 }

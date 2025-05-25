@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Elrise\Bundle\DoctrineShardManager\Strategy;
 
 use Elrise\Bundle\DoctrineShardManager\Config\Dto\HashShardConfig;
-use Exception;
-use InvalidArgumentException;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Log\LoggerInterface;
 
@@ -22,7 +20,7 @@ final class HashShardStrategy extends AbstractShardStrategy
     public function resolveShardId(mixed $key, array $options = []): ?string
     {
         if (null === $key || (is_string($key) && '' === trim($key))) {
-            throw new InvalidArgumentException('Sharding key cannot be null or empty');
+            throw new \InvalidArgumentException('Sharding key cannot be null or empty');
         }
 
         $cacheKey = $this->getCacheKey($key);
@@ -35,7 +33,7 @@ final class HashShardStrategy extends AbstractShardStrategy
                     return $cacheItem->get();
                 }
             }
-        } catch (Exception $e) {
+        } catch (\Exception $e) {
             $this->logger?->warning("Cache error: {$e->getMessage()}");
 
             return null;
@@ -94,6 +92,6 @@ final class HashShardStrategy extends AbstractShardStrategy
         $hash = $this->calculateHash($stringKey);
         $shardIndex = ($hash % $this->config->totalShards) + $this->config->shardIndexOffset;
 
-        return $this->config->shardPrefix . $shardIndex;
+        return $this->config->shardPrefix.$shardIndex;
     }
 }

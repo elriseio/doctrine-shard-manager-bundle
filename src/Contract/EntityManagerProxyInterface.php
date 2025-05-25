@@ -24,4 +24,11 @@ interface EntityManagerProxyInterface
      * @return array<string, EntityManagerInterface>
      */
     public function getEntityManagers(): array;
+
+    /**
+     * Get a list of available shard IDs.
+     *
+     * @return string[]
+     */
+    public function getAvailableShards(): array;
 }

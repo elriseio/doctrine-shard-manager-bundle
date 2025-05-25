@@ -4,14 +4,9 @@ declare(strict_types=1);
 
 namespace Elrise\Bundle\DoctrineShardManager\Strategy;
 
-use DateTimeImmutable;
-use DateTimeInterface;
 use Elrise\Bundle\DoctrineShardManager\Config\Dto\RangeShardConfig;
-use Exception;
-use InvalidArgumentException;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 
 final class RangeShardStrategy extends AbstractShardStrategy
 {
@@ -43,7 +38,7 @@ final class RangeShardStrategy extends AbstractShardStrategy
                     return $cacheItem->get();
                 }
             }
-        } catch (Exception $e) {
+        } catch (\Exception $e) {
             $this->logger?->warning("Cache error: {$e->getMessage()}");
 
             return null;
@@ -90,7 +85,7 @@ final class RangeShardStrategy extends AbstractShardStrategy
 
         foreach ($rangeTable as $rangeConfig) {
             if (!is_array($rangeConfig) || !isset($rangeConfig['shard'])) {
-                throw new InvalidArgumentException('Invalid range format');
+                throw new \InvalidArgumentException('Invalid range format');
             }
 
             $min = $this->normalizeBoundary($rangeConfig['min'] ?? null, -INF);
@@ -98,11 +93,11 @@ final class RangeShardStrategy extends AbstractShardStrategy
             $shard = $rangeConfig['shard'];
 
             if ($min > $max) {
-                throw new InvalidArgumentException("Range min ($min) > max ($max)");
+                throw new \InvalidArgumentException("Range min ($min) > max ($max)");
             }
 
             if (!is_string($shard) || '' === trim($shard)) {
-                throw new InvalidArgumentException('Shard must be a non-empty string');
+                throw new \InvalidArgumentException('Shard must be a non-empty string');
             }
 
             $ranges[] = [$min, $max, $shard];
@@ -123,14 +118,14 @@ final class RangeShardStrategy extends AbstractShardStrategy
             $next = $ranges[$i + 1];
 
             if ($current[1] > $next[0]) {
-                throw new InvalidArgumentException("Overlapping ranges: [{$current[0]},{$current[1]}] and [{$next[0]},{$next[1]}]");
+                throw new \InvalidArgumentException("Overlapping ranges: [{$current[0]},{$current[1]}] and [{$next[0]},{$next[1]}]");
             }
         }
     }
 
     private function validateKey(mixed $key): int
     {
-        if ($key instanceof DateTimeInterface) {
+        if ($key instanceof \DateTimeInterface) {
             return (int) $key->format('U');
         }
 
@@ -142,7 +137,7 @@ final class RangeShardStrategy extends AbstractShardStrategy
             return (int) $key;
         }
 
-        throw new InvalidArgumentException('Key must be numeric, datetime, or parsable date string');
+        throw new \InvalidArgumentException('Key must be numeric, datetime, or parsable date string');
     }
 
     private function findShard(float $key): string
@@ -165,7 +160,7 @@ final class RangeShardStrategy extends AbstractShardStrategy
             }
         }
 
-        throw new RuntimeException("No shard for key $key");
+        throw new \RuntimeException("No shard for key $key");
     }
 
     private function normalizeBoundary(mixed $value, float $default): float
@@ -179,13 +174,13 @@ final class RangeShardStrategy extends AbstractShardStrategy
         }
 
         if (is_string($value)) {
-            return (float) (new DateTimeImmutable($value))->format('U');
+            return (float) (new \DateTimeImmutable($value))->format('U');
         }
 
-        if ($value instanceof DateTimeInterface) {
+        if ($value instanceof \DateTimeInterface) {
             return (float) $value->format('U');
         }
 
-        throw new InvalidArgumentException('Invalid boundary value: ' . var_export($value, true));
+        throw new \InvalidArgumentException('Invalid boundary value: '.var_export($value, true));
     }
 }

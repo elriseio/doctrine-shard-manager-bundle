@@ -6,7 +6,6 @@ namespace Elrise\Bundle\DoctrineShardManager\Tests\Strategy;
 
 use Elrise\Bundle\DoctrineShardManager\Config\Dto\UuidShardConfig;
 use Elrise\Bundle\DoctrineShardManager\Strategy\UuidShardStrategy;
-use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use Psr\Cache\CacheItemInterface;
 use Psr\Cache\CacheItemPoolInterface;
@@ -23,19 +22,19 @@ class UuidShardStrategyTest extends TestCase
 
     public function testConstructWithInvalidShardCount(): void
     {
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         new UuidShardConfig(0);
     }
 
     public function testConstructWithInvalidShardBits(): void
     {
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         $this->createStrategy(16, shardBits: 9);
     }
 
     public function testConstructWithShardCountExceedingBits(): void
     {
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         $this->createStrategy(17, shardBits: 4);
     }
 
@@ -63,7 +62,7 @@ class UuidShardStrategyTest extends TestCase
     public function testResolveShardIdWithInvalidUuid(): void
     {
         $strategy = $this->createStrategy(16);
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         $strategy->resolveShardId('invalid-uuid');
     }
 
@@ -89,7 +88,7 @@ class UuidShardStrategyTest extends TestCase
         $uuid = $strategy->generateUuidWithShard(7);
 
         $shardId = $strategy->resolveShardId($uuid);
-        $cacheItem = $cache->getItem('uuid_shard_' . md5($uuid));
+        $cacheItem = $cache->getItem('uuid_shard_'.md5($uuid));
 
         $this->assertTrue($cacheItem->isHit());
         $this->assertEquals($shardId, $cacheItem->get());

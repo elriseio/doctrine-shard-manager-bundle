@@ -4,16 +4,12 @@ declare(strict_types=1);
 
 namespace Elrise\Bundle\DoctrineShardManager\Tests\Strategy;
 
-use DateTime;
-use DateTimeImmutable;
 use Elrise\Bundle\DoctrineShardManager\Config\Dto\RangeShardConfig;
 use Elrise\Bundle\DoctrineShardManager\Strategy\RangeShardStrategy;
-use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use Psr\Cache\CacheItemInterface;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Log\NullLogger;
-use RuntimeException;
 
 class RangeShardStrategyTest extends TestCase
 {
@@ -40,7 +36,7 @@ class RangeShardStrategyTest extends TestCase
             ['min' => 0, 'max' => 9,   'shard' => 's1'],
             ['min' => 10, 'max' => 99, 'shard' => 's2'],
         ]);
-        $this->expectException(RuntimeException::class);
+        $this->expectException(\RuntimeException::class);
         $strategy->resolveShardId(150);
     }
 
@@ -68,7 +64,7 @@ class RangeShardStrategyTest extends TestCase
 
     public function testThrowsOnOverlappingRanges(): void
     {
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         $this->createStrategy([
             ['min' => 0, 'max' => 50,   'shard' => 'X'],
             ['min' => 40, 'max' => 99,  'shard' => 'Y'],
@@ -77,7 +73,7 @@ class RangeShardStrategyTest extends TestCase
 
     public function testThrowsOnWrongRangeFormat(): void
     {
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         $this->createStrategy([
             ['min' => 0, 'max' => 10], // missing 'shard'
         ]);
@@ -88,7 +84,7 @@ class RangeShardStrategyTest extends TestCase
         $strategy = $this->createStrategy([
             ['min' => 0, 'max' => 10, 'shard' => 'A'],
         ]);
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         $strategy->resolveShardId('not_a_number');
     }
 
@@ -100,7 +96,7 @@ class RangeShardStrategyTest extends TestCase
         ];
         $cache = $this->createMock(CacheItemPoolInterface::class);
         $cacheItem = $this->createMock(CacheItemInterface::class);
-        $cacheKey = 'range_shard_' . md5('15');
+        $cacheKey = 'range_shard_'.md5('15');
 
         $cache->expects($this->once())
             ->method('getItem')
@@ -160,7 +156,7 @@ class RangeShardStrategyTest extends TestCase
             ['min' => 0,           'max' => 999_999,     'shard' => 'S0'],
             ['min' => 1_000_000,   'max' => 9_999_999,   'shard' => 'S1'],
         ]);
-        $this->expectException(RuntimeException::class);
+        $this->expectException(\RuntimeException::class);
         $strategy->resolveShardId(2_000_000_000);
     }
 
@@ -171,8 +167,8 @@ class RangeShardStrategyTest extends TestCase
             ['min' => strtotime('2021-01-01'), 'max' => strtotime('2021-12-31'), 'shard' => 'year2021'],
         ]);
 
-        $this->assertEquals('year2020', $strategy->resolveShardId(new DateTime('2020-06-01')));
-        $this->assertEquals('year2021', $strategy->resolveShardId(new DateTimeImmutable('2021-08-15')));
+        $this->assertEquals('year2020', $strategy->resolveShardId(new \DateTime('2020-06-01')));
+        $this->assertEquals('year2021', $strategy->resolveShardId(new \DateTimeImmutable('2021-08-15')));
         $this->assertEquals('year2020', $strategy->resolveShardId(strtotime('2020-03-01')));
     }
 
@@ -209,7 +205,7 @@ class RangeShardStrategyTest extends TestCase
             ),
         );
 
-        $this->expectException(RuntimeException::class);
+        $this->expectException(\RuntimeException::class);
         $strategy->resolveShardIndex(5);
     }
 

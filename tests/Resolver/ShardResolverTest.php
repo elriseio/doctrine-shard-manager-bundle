@@ -8,7 +8,6 @@ use Elrise\Bundle\DoctrineShardManager\Attribute\Sharding;
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardStrategyInterface;
 use Elrise\Bundle\DoctrineShardManager\Resolver\ShardResolver;
 use PHPUnit\Framework\TestCase;
-use RuntimeException;
 
 class ShardResolverTest extends TestCase
 {
@@ -62,7 +61,7 @@ class ShardResolverTest extends TestCase
 
     public function testThrowsIfNoAttributeOrConfig(): void
     {
-        $this->expectException(RuntimeException::class);
+        $this->expectException(\RuntimeException::class);
 
         $strategy = new FakeHashStrategy();
         $resolver = new ShardResolver(['hash' => $strategy]);
@@ -80,7 +79,7 @@ class ShardResolverTest extends TestCase
 
     public function testThrowsIfStrategyNotFound(): void
     {
-        $this->expectException(RuntimeException::class);
+        $this->expectException(\RuntimeException::class);
 
         $resolver = new ShardResolver([], [
             User::class => [
@@ -93,6 +92,61 @@ class ShardResolverTest extends TestCase
         $user = new User(2);
 
         $resolver->resolveShardId($user);
+    }
+
+    public function testResolveShardIdFromIdWithValidConfig(): void
+    {
+        $strategy = new FakeHashStrategy();
+
+        $resolver = new ShardResolver(
+            strategies: ['hash' => $strategy],
+            shardingConfigs: [
+                User::class => [
+                    'strategy' => 'hash',
+                    'key' => 'userId',
+                    'shardCount' => 4,
+                ],
+            ],
+        );
+
+        $shardId = $resolver->resolveShardIdFromId(123, User::class);
+
+        $this->assertEquals('shard_3', $shardId); // 123 % 4 == 3
+        $this->assertEquals([123, ['shardCount' => 4, 'ranges' => []]], $strategy->calledWith[0]);
+    }
+
+    public function testResolveShardIdFromIdThrowsIfConfigMissing(): void
+    {
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessageMatches('/No sharding config found/');
+
+        $strategy = new FakeHashStrategy();
+
+        $resolver = new ShardResolver(
+            strategies: ['hash' => $strategy],
+            shardingConfigs: [], // пустой
+        );
+
+        $resolver->resolveShardIdFromId(1, User::class);
+    }
+
+    public function testResolveShardIdFromIdThrowsIfStrategyNotFound(): void
+    {
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessageMatches('/Unknown sharding strategy/');
+
+        $resolver = new ShardResolver(
+            strategies: [], // нет доступных стратегий
+            shardingConfigs: [
+                User::class => [
+                    'strategy' => 'nonexistent',
+                    'key' => 'userId',
+                    'shardCount' => 4,
+                ],
+            ],
+        );
+
+        $resolver->resolveShardIdFromId(1, User::class);
     }
 }
 
@@ -140,7 +194,7 @@ class FakeHashStrategy implements ShardStrategyInterface
         $count = $options['shardCount'] ?? 1;
         $value = is_array($key) ? array_sum($key) : (int) $key;
 
-        return 'shard_' . ($value % $count);
+        return 'shard_'.($value % $count);
     }
 
     public function getTotalShards(): int

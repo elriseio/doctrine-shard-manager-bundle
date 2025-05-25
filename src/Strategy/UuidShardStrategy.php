@@ -5,11 +5,8 @@ declare(strict_types=1);
 namespace Elrise\Bundle\DoctrineShardManager\Strategy;
 
 use Elrise\Bundle\DoctrineShardManager\Config\Dto\UuidShardConfig;
-use Exception;
-use InvalidArgumentException;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 
 final class UuidShardStrategy extends AbstractShardStrategy
 {
@@ -23,11 +20,11 @@ final class UuidShardStrategy extends AbstractShardStrategy
         $bits = $this->config->shardBits;
 
         if ($bits < 1 || $bits > 8) {
-            throw new InvalidArgumentException('Shard bits must be between 1 and 8');
+            throw new \InvalidArgumentException('Shard bits must be between 1 and 8');
         }
 
         if ($this->config->totalShards > (1 << $bits)) {
-            throw new InvalidArgumentException("Shard count ({$this->config->totalShards}) exceeds max for $bits bits");
+            throw new \InvalidArgumentException("Shard count ({$this->config->totalShards}) exceeds max for $bits bits");
         }
 
         $this->shardMask = (1 << $bits) - 1; // Mask for extracting bits (e.g., 0b1111 for 4 bits)
@@ -47,13 +44,13 @@ final class UuidShardStrategy extends AbstractShardStrategy
                     return $item->get();
                 }
             }
-        } catch (Exception $e) {
-            $this->logger?->warning('Cache error: ' . $e->getMessage(), ['key' => $key]);
+        } catch (\Exception $e) {
+            $this->logger?->warning('Cache error: '.$e->getMessage(), ['key' => $key]);
         }
 
         // UUIDv7 validation
         if (!is_string($key) || !preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i', $key)) {
-            throw new InvalidArgumentException('Expected valid UUIDv7 string as key');
+            throw new \InvalidArgumentException('Expected valid UUIDv7 string as key');
         }
 
         $hex = str_replace('-', '', $key);
@@ -63,10 +60,10 @@ final class UuidShardStrategy extends AbstractShardStrategy
         $shardIndex = $byte9 & $this->shardMask;
 
         if ($shardIndex >= $this->config->totalShards) {
-            throw new RuntimeException("Shard index $shardIndex exceeds configured shard count $this->config->totalShards");
+            throw new \RuntimeException("Shard index $shardIndex exceeds configured shard count $this->config->totalShards");
         }
 
-        $shardId = $this->config->shardPrefix . $shardIndex;
+        $shardId = $this->config->shardPrefix.$shardIndex;
 
         if ($this->cache && isset($item)) {
             $item->set($shardId)->expiresAfter($this->config->cacheTtl);
@@ -109,7 +106,7 @@ final class UuidShardStrategy extends AbstractShardStrategy
     public function generateUuidWithShard(int $shardIndex): string
     {
         if ($shardIndex < 0 || $shardIndex >= $this->config->totalShards) {
-            throw new InvalidArgumentException("Invalid shard index: $shardIndex");
+            throw new \InvalidArgumentException("Invalid shard index: $shardIndex");
         }
 
         // 1. timestamp (in milliseconds), 48 bits = 12 hex

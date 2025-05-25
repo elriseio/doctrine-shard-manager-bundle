@@ -12,6 +12,7 @@ interface ShardConnectionManagerInterface
      * Get the Doctrine DBAL connection for a specific shard by its ID.
      *
      * @param string $shardId the identifier of the shard
+     *
      * @return Connection the Doctrine DBAL connection for the shard
      */
     public function getConnectionForShard(string $shardId): Connection;

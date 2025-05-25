@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Elrise\Bundle\DoctrineShardManager\Config\Dto;
 
-use InvalidArgumentException;
-
 final readonly class HashShardConfig
 {
     public function __construct(
@@ -15,7 +13,7 @@ final readonly class HashShardConfig
         public int $cacheTtl = 86400,
     ) {
         if ($this->totalShards < 1) {
-            throw new InvalidArgumentException('Total shards must be greater than 0');
+            throw new \InvalidArgumentException('Total shards must be greater than 0');
         }
     }
 }

@@ -13,7 +13,6 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
-use Throwable;
 
 #[AsCommand(
     name: 'shard:add',
@@ -87,7 +86,7 @@ class AddShardCommand extends Command
             $output->writeln("✅ Shard '$shardId' initialized with required tables.");
 
             return Command::SUCCESS;
-        } catch (Throwable $e) {
+        } catch (\Throwable $e) {
             $output->writeln("<error>Error: {$e->getMessage()}</error>");
 
             return Command::FAILURE;

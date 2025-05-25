@@ -6,8 +6,6 @@ namespace Elrise\Bundle\DoctrineShardManager\Resolver;
 
 use Elrise\Bundle\DoctrineShardManager\Attribute\Sharding;
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardResolverInterface;
-use ReflectionClass;
-use RuntimeException;
 
 final readonly class ShardResolver implements ShardResolverInterface
 {
@@ -29,11 +27,11 @@ final readonly class ShardResolver implements ShardResolverInterface
             $shardCount = $conf['shardCount'] ?? 1;
             $ranges = $conf['ranges'] ?? [];
         } else {
-            $reflection = new ReflectionClass($entityClass);
+            $reflection = new \ReflectionClass($entityClass);
             $attributes = $reflection->getAttributes(Sharding::class);
 
             if (!$attributes) {
-                throw new RuntimeException("No sharding info found for $entityClass");
+                throw new \RuntimeException("No sharding info found for $entityClass");
             }
 
             /** @var Sharding $sharding */
@@ -54,10 +52,35 @@ final readonly class ShardResolver implements ShardResolverInterface
         $strategy = $this->strategies[$strategyName] ?? null;
 
         if (!$strategy) {
-            throw new RuntimeException("Unknown sharding strategy: $strategyName");
+            throw new \RuntimeException("Unknown sharding strategy: $strategyName");
         }
 
         return $strategy->resolveShardId($shardKey, $options);
+    }
+
+    public function resolveShardIdFromId(mixed $id, string $entityClass): string
+    {
+        if (!isset($this->shardingConfigs[$entityClass])) {
+            throw new \RuntimeException("No sharding config found for $entityClass");
+        }
+
+        $conf = $this->shardingConfigs[$entityClass];
+        $strategyName = $conf['strategy'] ?? $this->defaultStrategy;
+        $shardCount = $conf['shardCount'] ?? 1;
+        $ranges = $conf['ranges'] ?? [];
+
+        $options = [
+            'shardCount' => $shardCount,
+            'ranges' => $ranges,
+        ];
+
+        $strategy = $this->strategies[$strategyName] ?? null;
+
+        if (!$strategy) {
+            throw new \RuntimeException("Unknown sharding strategy: $strategyName");
+        }
+
+        return $strategy->resolveShardId($id, $options);
     }
 
     private function extractShardingKey(object $entity, string|array $key)
@@ -77,7 +100,7 @@ final readonly class ShardResolver implements ShardResolverInterface
 
     private function extractSingleKey(object $entity, string $key)
     {
-        $getter = 'get' . ucfirst($key);
+        $getter = 'get'.ucfirst($key);
 
         if (method_exists($entity, $getter)) {
             return $entity->$getter();
@@ -87,6 +110,6 @@ final readonly class ShardResolver implements ShardResolverInterface
             return $entity->$key;
         }
 
-        throw new RuntimeException("Can't extract sharding key '$key'");
+        throw new \RuntimeException("Can't extract sharding key '$key'");
     }
 }

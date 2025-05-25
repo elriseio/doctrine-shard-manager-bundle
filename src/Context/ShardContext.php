@@ -50,4 +50,9 @@ final class ShardContext implements ShardContextInterface
     {
         return $this->currentShardId;
     }
+
+    public function getAvailableShards(): array
+    {
+        return $this->entityManagerProxy->getAvailableShards();
+    }
 }

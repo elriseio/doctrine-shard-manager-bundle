@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Elrise\Bundle\DoctrineShardManager\Config\Dto;
 
-use InvalidArgumentException;
-
 final readonly class RangeShardConfig
 {
     public function __construct(
@@ -16,11 +14,11 @@ final readonly class RangeShardConfig
     ) {
         foreach ($rangeTable as $index => $range) {
             if (!isset($range['shard'])) {
-                throw new InvalidArgumentException("Missing 'shard' key in range #$index");
+                throw new \InvalidArgumentException("Missing 'shard' key in range #$index");
             }
 
             if (!is_string($range['shard']) || '' === trim($range['shard'])) {
-                throw new InvalidArgumentException("Invalid 'shard' value in range #$index");
+                throw new \InvalidArgumentException("Invalid 'shard' value in range #$index");
             }
         }
     }

@@ -44,4 +44,9 @@ final class EntityManagerProxy implements EntityManagerProxyInterface
     {
         return $this->entityManagers;
     }
+
+    public function getAvailableShards(): array
+    {
+        return array_keys($this->entityManagers);
+    }
 }

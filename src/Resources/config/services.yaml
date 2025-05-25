@@ -9,39 +9,39 @@ services:
 
     # Strategy configs
 
-    Elrise\Bundle\DoctrineShardManager\DependencyInjection\ShardConfigFactory:
+    Elrise\Bundle\DoctrineShardManager\Config\ShardConfigFactory:
         arguments:
             $config: '%doctrine_shard.shard%'
 
     # Hash strategy
 
-    Elrise\Bundle\DoctrineShardManager\DependencyInjection\Dto\HashShardConfig:
-        factory: [ '@Elrise\Bundle\DoctrineShardManager\DependencyInjection\ShardConfigFactory', 'createHashConfig' ]
+    Elrise\Bundle\DoctrineShardManager\Config\Dto\HashShardConfig:
+        factory: [ '@Elrise\Bundle\DoctrineShardManager\Config\ShardConfigFactory', 'createHashConfig' ]
 
     Elrise\Bundle\DoctrineShardManager\Strategy\HashShardStrategy:
         tags: ['app.shard_strategy']
         arguments:
-            $config: '@Elrise\Bundle\DoctrineShardManager\DependencyInjection\Dto\HashShardConfig'
+            $config: '@Elrise\Bundle\DoctrineShardManager\Config\Dto\HashShardConfig'
 
     # Range strategy
 
-    Elrise\Bundle\DoctrineShardManager\DependencyInjection\Dto\RangeShardConfig:
-        factory: [ '@Elrise\Bundle\DoctrineShardManager\DependencyInjection\ShardConfigFactory', 'createRangeConfig' ]
+    Elrise\Bundle\DoctrineShardManager\Config\Dto\RangeShardConfig:
+        factory: [ '@Elrise\Bundle\DoctrineShardManager\Config\ShardConfigFactory', 'createRangeConfig' ]
 
     Elrise\Bundle\DoctrineShardManager\Strategy\RangeShardStrategy:
         tags: ['app.shard_strategy']
         arguments:
-            $config: '@Elrise\Bundle\DoctrineShardManager\DependencyInjection\Dto\RangeShardConfig'
+            $config: '@Elrise\Bundle\DoctrineShardManager\Config\Dto\RangeShardConfig'
 
     # Uuid strategy
 
-    Elrise\Bundle\DoctrineShardManager\DependencyInjection\Dto\UuidShardConfig:
-        factory: [ '@Elrise\Bundle\DoctrineShardManager\DependencyInjection\ShardConfigFactory', 'createUuidConfig' ]
+    Elrise\Bundle\DoctrineShardManager\Config\Dto\UuidShardConfig:
+        factory: [ '@Elrise\Bundle\DoctrineShardManager\Config\ShardConfigFactory', 'createUuidConfig' ]
 
     Elrise\Bundle\DoctrineShardManager\Strategy\UuidShardStrategy:
         tags: [ 'app.shard_strategy' ]
         arguments:
-            $config: '@Elrise\Bundle\DoctrineShardManager\DependencyInjection\Dto\UuidShardConfig'
+            $config: '@Elrise\Bundle\DoctrineShardManager\Config\Dto\UuidShardConfig'
 
 
     Elrise\Bundle\DoctrineShardManager\Resolver\ShardResolver:
@@ -67,10 +67,18 @@ services:
 
     Elrise\Bundle\DoctrineShardManager\Repository\ShardedRepository:
         arguments:
-            $shardResolver: '@Elrise\Bundle\DoctrineShardManager\Resolver\ShardResolver'
-            $connectionManager: '@Elrise\Bundle\DoctrineShardManager\Manager\ShardConnectionManager'
+            $shardResolver: '@Elrise\Bundle\DoctrineShardManager\Contract\ShardResolverInterface'
+            $entityManagerProxy: '@Elrise\Bundle\DoctrineShardManager\Contract\EntityManagerProxyInterface'
+
+#    Elrise\Bundle\DoctrineShardManager\Listener\ShardResolverListener:
+#        arguments:
+#            $shardResolver: '@Elrise\Bundle\DoctrineShardManager\Contract\ShardResolverInterface'
+#            $connectionManager: '@Elrise\Bundle\DoctrineShardManager\Contract\ShardConnectionManagerInterface'
+#        tags:
+#            - { name: doctrine.event_listener, event: prePersist }
 
     Elrise\Bundle\DoctrineShardManager\Contract\ShardResolverInterface: '@Elrise\Bundle\DoctrineShardManager\Resolver\ShardResolver'
     Elrise\Bundle\DoctrineShardManager\Contract\ShardConnectionManagerInterface: '@Elrise\Bundle\DoctrineShardManager\Manager\ShardConnectionManager'
     Elrise\Bundle\DoctrineShardManager\Contract\EntityManagerProxyInterface: '@Elrise\Bundle\DoctrineShardManager\Manager\EntityManagerProxy'
     Elrise\Bundle\DoctrineShardManager\Contract\ShardContextInterface: '@Elrise\Bundle\DoctrineShardManager\Context\ShardContext'
+    Elrise\Bundle\DoctrineShardManager\Contract\ShardedRepositoryInterface: '@Elrise\Bundle\DoctrineShardManager\Repository\ShardedRepository'

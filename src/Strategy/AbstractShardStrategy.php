@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Elrise\Bundle\DoctrineShardManager\Strategy;
 
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardStrategyInterface;
-use InvalidArgumentException;
-use RuntimeException;
 
 abstract class AbstractShardStrategy implements ShardStrategyInterface
 {
@@ -20,19 +18,19 @@ abstract class AbstractShardStrategy implements ShardStrategyInterface
         }
 
         if (!str_starts_with($shardId, $shardPrefix)) {
-            throw new RuntimeException("Shard ID '$shardId' does not start with prefix '$shardPrefix'");
+            throw new \RuntimeException("Shard ID '$shardId' does not start with prefix '$shardPrefix'");
         }
 
         $rawIndex = substr($shardId, strlen($shardPrefix));
 
         if (!ctype_digit($rawIndex)) {
-            throw new RuntimeException("Shard ID '$shardId' does not end with numeric index");
+            throw new \RuntimeException("Shard ID '$shardId' does not end with numeric index");
         }
 
         $index = (int) $rawIndex - $shardIndexOffset;
 
         if ($index < 0) {
-            throw new RuntimeException("Shard index '$rawIndex' is below offset $shardIndexOffset");
+            throw new \RuntimeException("Shard index '$rawIndex' is below offset $shardIndexOffset");
         }
 
         return $index;
@@ -40,7 +38,7 @@ abstract class AbstractShardStrategy implements ShardStrategyInterface
 
     protected function defaultCacheKey(mixed $key, string $prefix): string
     {
-        return $prefix . md5($this->normalizeKey($key));
+        return $prefix.md5($this->normalizeKey($key));
     }
 
     /**
@@ -59,6 +57,6 @@ abstract class AbstractShardStrategy implements ShardStrategyInterface
         if (is_array($key)) {
             return json_encode($key, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         }
-        throw new InvalidArgumentException('Unsupported sharding key type: ' . gettype($key));
+        throw new \InvalidArgumentException('Unsupported sharding key type: '.gettype($key));
     }
 }
