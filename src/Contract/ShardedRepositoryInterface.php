@@ -12,7 +12,7 @@ interface ShardedRepositoryInterface
      * @param int|null $lockMode    Lock mode (optional)
      * @param int|null $lockVersion Lock version (optional)
      */
-    public function findByShardId(
+    public function findOneById(
         mixed $id,
         string $entityClass,
         ?int $lockMode = null,
@@ -24,7 +24,7 @@ interface ShardedRepositoryInterface
      *
      * @param object $entity The entity to persist
      *
-     * @return void
+     * @return object
      */
     public function persistToShard(object $entity): object;
 
@@ -40,7 +40,27 @@ interface ShardedRepositoryInterface
      *
      * @param object $entity The entity whose shard should be flushed
      *
-     * @return void
+     * @return object
      */
     public function flushShard(object $entity): object;
+
+    /**
+     * Find entities by criteria in the specified shard or all shards.
+     *
+     * @param array $criteria Search criteria
+     * @param string $entityClass Entity FQCN
+     * @param string|null $shardId Optional shard ID to search in
+     * @return array<object> List of found entities
+     */
+    public function findBy(array $criteria, string $entityClass, ?string $shardId = null): array;
+
+    /**
+     * Find a single entity by criteria in the specified shard or all shards.
+     *
+     * @param array $criteria Search criteria
+     * @param string $entityClass Entity FQCN
+     * @param string|null $shardId Optional shard ID to search in
+     * @return object|null The found entity or null if not found
+     */
+    public function findOneBy(array $criteria, string $entityClass, ?string $shardId = null): ?object;
 }

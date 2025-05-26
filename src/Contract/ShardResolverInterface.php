@@ -24,4 +24,10 @@ interface ShardResolverInterface
      * @return string The resolved shard ID
      */
     public function resolveShardIdFromId(mixed $id, string $entityClass): string;
+
+    /**
+     * Resolve shard ID using array of criteria and entity class.
+     */
+    public function resolveShardIdFromCriteria(array $criteria, string $entityClass): string;
+
 }

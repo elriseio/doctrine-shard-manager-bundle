@@ -51,7 +51,6 @@ services:
                 range: '@Elrise\Bundle\DoctrineShardManager\Strategy\RangeShardStrategy'
                 uuid: '@Elrise\Bundle\DoctrineShardManager\Strategy\UuidShardStrategy'
             $shardingConfigs: '%doctrine_shard.sharding_configs%'
-            $defaultStrategy: 'hash'
 
     Elrise\Bundle\DoctrineShardManager\Manager\ShardConnectionManager:
     Elrise\Bundle\DoctrineShardManager\Manager\EntityManagerProxy:
@@ -67,8 +66,8 @@ services:
 
     Elrise\Bundle\DoctrineShardManager\Repository\ShardedRepository:
         arguments:
-            $shardResolver: '@Elrise\Bundle\DoctrineShardManager\Contract\ShardResolverInterface'
-            $entityManagerProxy: '@Elrise\Bundle\DoctrineShardManager\Contract\EntityManagerProxyInterface'
+            $resolver: '@Elrise\Bundle\DoctrineShardManager\Contract\ShardResolverInterface'
+            $context: '@Elrise\Bundle\DoctrineShardManager\Contract\ShardContextInterface'
 
 #    Elrise\Bundle\DoctrineShardManager\Listener\ShardResolverListener:
 #        arguments:

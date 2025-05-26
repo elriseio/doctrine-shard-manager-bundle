@@ -124,7 +124,7 @@ class ShardResolverTest extends TestCase
 
         $resolver = new ShardResolver(
             strategies: ['hash' => $strategy],
-            shardingConfigs: [], // пустой
+            shardingConfigs: [],
         );
 
         $resolver->resolveShardIdFromId(1, User::class);
@@ -148,6 +148,71 @@ class ShardResolverTest extends TestCase
 
         $resolver->resolveShardIdFromId(1, User::class);
     }
+
+    public function testResolveShardIdFromCriteriaSingleKey(): void
+    {
+        $strategy = new FakeHashStrategy();
+
+        $resolver = new ShardResolver(
+            strategies: ['hash' => $strategy],
+            shardingConfigs: [
+                User::class => [
+                    'strategy' => 'hash',
+                    'key' => 'userId',
+                    'shardCount' => 4,
+                ],
+            ],
+        );
+
+        $shardId = $resolver->resolveShardIdFromCriteria(['userId' => 9], User::class);
+
+        $this->assertEquals('shard_1', $shardId); // 9 % 4 = 1
+        $this->assertEquals([9, ['shardCount' => 4, 'ranges' => []]], $strategy->calledWith[0]);
+    }
+
+    public function testResolveShardIdFromCriteriaCompositeKey(): void
+    {
+        $strategy = new FakeHashStrategy();
+
+        $resolver = new ShardResolver(
+            strategies: ['hash' => $strategy],
+            shardingConfigs: [
+                UserCompositeKey::class => [
+                    'strategy' => 'hash',
+                    'key' => ['clientId', 'userId'],
+                    'shardCount' => 10,
+                ],
+            ],
+        );
+
+        $shardId = $resolver->resolveShardIdFromCriteria(
+            ['clientId' => 2, 'userId' => 8],
+            UserCompositeKey::class
+        );
+
+        $this->assertEquals('shard_0', $shardId); // (2+8)%10 == 0
+        $this->assertEquals([['clientId' => 2, 'userId' => 8], ['shardCount' => 10, 'ranges' => []]], $strategy->calledWith[0]);
+    }
+
+    public function testResolveShardIdFromCriteriaThrowsIfMissingKey(): void
+    {
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage("Missing key 'userId' in criteria");
+
+        $resolver = new ShardResolver(
+            strategies: ['hash' => new FakeHashStrategy()],
+            shardingConfigs: [
+                User::class => [
+                    'strategy' => 'hash',
+                    'key' => 'userId',
+                    'shardCount' => 4,
+                ],
+            ],
+        );
+
+        $resolver->resolveShardIdFromCriteria(['wrongKey' => 1], User::class);
+    }
+
 }
 
 #[Sharding(strategy: 'hash', key: ['clientId', 'userId'], shardCount: 10)]

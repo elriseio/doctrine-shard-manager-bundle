@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Elrise\Bundle\DoctrineShardManager\Context;
 
-use Doctrine\ORM\EntityManagerInterface;
 use Elrise\Bundle\DoctrineShardManager\Contract\EntityManagerProxyInterface;
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardConnectionManagerInterface;
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardContextInterface;
@@ -21,26 +20,28 @@ final class ShardContext implements ShardContextInterface
     ) {
     }
 
-    /**
-     * Execute a callback in the context of the required shard (connection + EM).
-     *
-     * @param callable(EntityManagerInterface, string): mixed $callback
-     */
     public function withEntity(object $entity, callable $callback): mixed
     {
         $shardId = $this->resolver->resolveShardId($entity);
-
-        // Switch to the required connection (if you have a connection pool)
         $this->connectionManager->switchToShard($shardId);
-
-        // Get the correct EntityManager for this shard
         $em = $this->entityManagerProxy->forShard($shardId);
-
         $this->currentShardId = $shardId;
 
         try {
-            // Pass EM and shardId to the callback
             return $callback($em, $shardId);
+        } finally {
+            $this->currentShardId = null;
+        }
+    }
+
+    public function withShard(string $shardId, callable $callback): mixed
+    {
+        $this->connectionManager->switchToShard($shardId);
+        $em = $this->entityManagerProxy->forShard($shardId);
+        $this->currentShardId = $shardId;
+
+        try {
+            return $callback($em);
         } finally {
             $this->currentShardId = null;
         }
