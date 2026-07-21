@@ -69,29 +69,23 @@ if (isset($opts['reset'])) {
 $procs = [];
 $pipes = [];
 for ($i = 0; $i < $workers; ++$i) {
+    $workerPipes = [];
     $proc = proc_open(
         command: $argv,
-        descriptors: [
+        descriptor_spec: [
             1 => ['pipe', 'w'],
             2 => ['pipe', 'w'],
         ],
+        pipes: $workerPipes,
         cwd: dirname($scenarioFile),
-        env: $_ENV,
+        env_vars: $_ENV,
     );
     if (!is_resource($proc)) {
         fwrite(STDERR, "failed to fork worker {$i}\n");
         exit(3);
     }
     $procs[$i] = $proc;
-    $pipes[$i] = [
-        'stdout' => false === stream_get_contents($proc, 1) ? null : null,
-        'stderr' => null,
-    ];
-    // Re-open for non-blocking reads.
-    $stdout = [];
-    $stderr = [];
-    // proc_open already returned pipes; rebind via proc_open descriptor API.
-    $pipes[$i]['stdout'] = $proc;
+    $pipes[$i] = $workerPipes;
 }
 
 $perWorker = array_fill(0, $workers, [
@@ -101,30 +95,23 @@ $perWorker = array_fill(0, $workers, [
     'rc' => null,
 ]);
 
-// Drain stdout/stderr per worker.
-foreach ($procs as $i => $proc) {
-    // proc_open returns proc resource; descriptors are accessible via separate API.
-    // For simplicity, use a blocking read after proc_terminate / proc_get_status.
-    $status = proc_get_status($proc);
-    while (true) {
-        $status = proc_get_status($proc);
-        if (!$status['running']) {
-            break;
-        }
-        usleep(10_000);
-    }
-    $perWorker[$i]['rc'] = $status['exitcode'];
+// Drain stdout/stderr per worker. Reading blocks until the child closes its end
+// (i.e. exits), so this loop also waits for the worker to finish. Pipes must be
+// closed before proc_close to avoid a deadlock.
+foreach ($pipes as $i => $workerPipes) {
+    $stdout = stream_get_contents($workerPipes[1]) ?: '';
+    $stderr = stream_get_contents($workerPipes[2]) ?: '';
+    fclose($workerPipes[1]);
+    fclose($workerPipes[2]);
+    $perWorker[$i]['stdout'] = $stdout;
+    $perWorker[$i]['stderr'] = $stderr;
 }
 
 $allRcOk = true;
 $totalRows = 0;
 $weightedOps = 0.0;
 $maxP95 = 0.0;
-
 foreach ($procs as $i => $proc) {
-    // After exit, read whatever was buffered.
-    // proc_get_status doesn't expose stdout directly in older PHP; we rely on the
-    // assumption that stdout lines are short JSON envelopes.
     $perWorker[$i]['rc'] = proc_close($proc);
     if (0 !== $perWorker[$i]['rc']) {
         $allRcOk = false;

@@ -21,26 +21,6 @@ parameters:
 			path: itests/fixtures/strategies/TenantPrefixedStrategy.php
 
 		-
-			message: "#^Missing parameter \\$descriptor_spec \\(array\\) in call to function proc_open\\.$#"
-			count: 1
-			path: itests/runner/parallel.php
-
-		-
-			message: "#^Missing parameter \\$pipes \\(array\\<resource\\>\\) in call to function proc_open\\.$#"
-			count: 1
-			path: itests/runner/parallel.php
-
-		-
-			message: "#^Unknown parameter \\$descriptors in call to function proc_open\\.$#"
-			count: 1
-			path: itests/runner/parallel.php
-
-		-
-			message: "#^Unknown parameter \\$env in call to function proc_open\\.$#"
-			count: 1
-			path: itests/runner/parallel.php
-
-		-
 			message: "#^Constructor of class Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Itests\\\\Scenarios\\\\Runner has an unused parameter \\$argv\\.$#"
 			count: 1
 			path: itests/runner/runner_base.php
