@@ -42,8 +42,7 @@ if ($runner->shouldReset()) {
             $reset->executeStatement('TRUNCATE TABLE bench_itests_shard_routing');
             $reset->executeStatement('SET FOREIGN_KEY_CHECKS = 1');
         } else {
-            $reset->executeStatement('TRUNCATE TABLE bench_itests_users CASCADE');
-            $reset->executeStatement('TRUNCATE TABLE bench_itests_shard_routing');
+            $reset->executeStatement('TRUNCATE TABLE bench_itests_users, bench_itests_shard_routing RESTART IDENTITY CASCADE');
         }
     } catch (\Throwable $e) {
         echo json_encode(['scenario' => 'cross_shard_lookup', 'phase' => 'reset', 'error' => $e->getMessage()])."\n";
@@ -57,13 +56,27 @@ for ($i = 0; $i < $runner->getRows(); ++$i) {
     $row = Factory::userRow($i);
     $email = (string) $row['email'];
     $writeShardId = (string) $strategy->resolveShardId($email);
-    $writeConn->insert('bench_itests_users', $row);
-    $writeConn->insert('bench_itests_shard_routing', [
-        'entity_class' => 'Itests\\User',
-        'shard_id' => $writeShardId,
-        'key_value' => $email,
-        'routed_at' => gmdate('Y-m-d H:i:s'),
-    ]);
+
+    try {
+        $writeConn->insert('bench_itests_users', $row);
+        $writeConn->insert('bench_itests_shard_routing', [
+            'entity_class' => 'Itests\\User',
+            'shard_id' => $writeShardId,
+            'key_value' => $email,
+            'routed_at' => gmdate('Y-m-d H:i:s'),
+        ]);
+    } catch (\Throwable $e) {
+        echo json_encode([
+            'scenario' => 'cross_shard_lookup',
+            'db_vendor' => $vendor,
+            'phase' => 'insert',
+            'index' => $i,
+            'row' => $row,
+            'error' => $e->getMessage(),
+        ], JSON_THROW_ON_ERROR)."\n";
+        exit(1);
+    }
+
     if (($i + 1) % $runner->getChunk() === 0) {
         fwrite(STDERR, '##CHUNK_BOUNDARY## '.hrtime(true)."\n");
     }
