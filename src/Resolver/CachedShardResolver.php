@@ -1,0 +1,70 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Elrise\Bundle\DoctrineShardManager\Resolver;
+
+use Elrise\Bundle\DoctrineShardManager\Contract\ShardResolverInterface;
+use Psr\Cache\CacheItemPoolInterface;
+
+/**
+ * Wave 3 / DE-015 — PSR-6 memoising decorator for {@see ShardResolverInterface}.
+ *
+ * Every delegated call is routed through {@see CacheItemPoolInterface::get()},
+ * so the second call for the same key returns the cached value without
+ * re-invoking the wrapped resolver. The cache pool owns its own eviction
+ * (no unbounded string-keyed map inside this class), which keeps the
+ * decorator honest under long-running process lifetimes.
+ *
+ * Opt-in only: the bundle wires this decorator behind
+ * `doctrine_shard.resolver.cache.enabled: true`. The default behaviour
+ * (the wrapped resolver alone) is preserved.
+ */
+class CachedShardResolver implements ShardResolverInterface
+{
+    private const CACHE_KEY_PREFIX = 'shard_resolver::';
+
+    public function __construct(
+        private readonly ShardResolverInterface $inner,
+        private readonly CacheItemPoolInterface $cache,
+    ) {
+    }
+
+    public function resolveShardId(object $entity): string
+    {
+        return $this->cache->get(
+            $this->cacheKeyForEntity($entity),
+            fn (): string => $this->inner->resolveShardId($entity),
+        );
+    }
+
+    public function resolveShardIdFromId(mixed $id, string $entityClass): string
+    {
+        return $this->cache->get(
+            $this->cacheKeyForEntityClass($entityClass, 'id', $id),
+            fn (): string => $this->inner->resolveShardIdFromId($id, $entityClass),
+        );
+    }
+
+    public function resolveShardIdFromCriteria(array $criteria, string $entityClass): string
+    {
+        return $this->cache->get(
+            $this->cacheKeyForEntityClass($entityClass, 'criteria', $criteria),
+            fn (): string => $this->inner->resolveShardIdFromCriteria($criteria, $entityClass),
+        );
+    }
+
+    private function cacheKeyForEntity(object $entity): string
+    {
+        return self::CACHE_KEY_PREFIX . sha1('entity::' . get_class($entity));
+    }
+
+    /**
+     * @param array<string, mixed>|int|string|null $discriminator
+     */
+    private function cacheKeyForEntityClass(string $entityClass, string $variant, mixed $discriminator): string
+    {
+        return self::CACHE_KEY_PREFIX
+            . sha1($entityClass . '::' . $variant . '::' . @serialize($discriminator));
+    }
+}

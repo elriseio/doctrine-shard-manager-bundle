@@ -21,6 +21,32 @@ final class DoctrineShardExtension extends Extension
 
         $container->setParameter('doctrine_shard.shard', $config['shard']);
         $container->setParameter('doctrine_shard.sharding_configs', $config['sharding_configs'] ?? []);
+
+        $this->applyResolverCacheWiring($container, $config['resolver']['cache'] ?? []);
+    }
+
+    private function applyResolverCacheWiring(ContainerBuilder $container, array $cacheConfig): void
+    {
+        if (($cacheConfig['enabled'] ?? false) !== true) {
+            return;
+        }
+
+        $definition = new \Symfony\Component\DependencyInjection\Definition(
+            \Elrise\Bundle\DoctrineShardManager\Resolver\CachedShardResolver::class,
+        );
+        $definition->setDecoratedService(
+            \Elrise\Bundle\DoctrineShardManager\Contract\ShardResolverInterface::class,
+        );
+
+        $poolServiceId = $cacheConfig['pool_service_id'] ?? null;
+        if ($poolServiceId !== null) {
+            $definition->setArgument('$cache', new \Symfony\Component\DependencyInjection\Reference($poolServiceId));
+        }
+
+        $container->setDefinition(
+            'Elrise\Bundle\DoctrineShardManager\Resolver\CachedShardResolver',
+            $definition,
+        );
     }
 
     public function getAlias(): string
