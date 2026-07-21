@@ -1,0 +1,77 @@
+# Micro-Benchmarks
+
+This directory contains single-process phpbench subjects for the bundle's hot paths. Subjects
+measure synthetic in-memory operations and are separate from the Docker-backed integration load
+tests in `itests/`.
+
+## Prerequisites
+
+- PHP 8.2 or newer.
+- Composer dependencies installed with `composer install`.
+- `phpbench/phpbench` available through the development dependencies.
+- A database is not required for strategy subjects. Subjects that add a real connection must use
+  `BENCH_DATABASE_URL` and must document the required schema.
+
+## Bootstrap
+
+```bash
+composer install
+```
+
+The benchmark suite is intentionally opt-in. It does not run as part of PHPUnit and does not
+require the integration load-testing services.
+
+## Running benchmarks
+
+Run the aggregate report through the Composer script:
+
+```bash
+composer bench
+```
+
+Run a single subject or inspect phpbench options directly when narrowing an investigation:
+
+```bash
+vendor/bin/phpbench run bench/HashShardStrategyBench.php --report=aggregate
+vendor/bin/phpbench --help
+```
+
+Benchmark output is generated locally. Record a representative sample in this README only when
+a subject issue requires a baseline update; do not commit live machine output.
+
+## Subject plan
+
+| Subject | Owner issue | Scope |
+|---|---|---|
+| `HashShardStrategyBench.php` | AR-009 / DE-004 | Hash resolution cache miss, cache hit, and key shapes. |
+| `RangeShardStrategyBench.php` | AR-009 / DE-004 | Hot and cold range resolution. |
+| `UuidShardStrategyBench.php` | AR-009 / DE-004 | UUID resolution and UUID generation. |
+| `ShardResolverBench.php` | AR-010 / DE-005 | Entity, id, and composite-criteria resolution. |
+| `ShardConnectionManagerBench.php` | AR-010 / DE-005 | Shard switching and connection map lookup. |
+| `ShardContextBench.php` | AR-010 / DE-005 | `withShard` and entity context callbacks. |
+| `ShardedRepositoryBench.php` | AR-010 / DE-005 | Repository facade lookup throughput. |
+
+All subjects use the dbal-manager convention: `#[BeforeMethods('setUp')]`,
+`#[AfterMethods('tearDown')]`, `#[Revs(N)]`, and `#[Iterations(M)]`. Strategy subjects construct
+production strategies directly and do not read `BENCH_DATABASE_URL`.
+
+## Adding a new bench subject
+
+1. Choose one production hot path and define the single operation being measured.
+2. Add one `*Bench.php` subject under this directory with deterministic setup data.
+3. Keep database access out of `setUp()` unless the operation explicitly measures a real connection.
+4. Use bounded `Revs` and `Iterations` values suitable for local and CI-adjacent runs.
+5. Add the subject and its owner issue to the table above.
+6. Run `composer bench --report=aggregate` and record only a representative sample when required.
+
+## Integration load-testing
+
+Micro-benchmarks measure single-process costs. The multi-process, database-backed load-testing
+pipeline is documented in `itests/README.md` and its component contract is described in
+`docs/components/itests-pipeline.md`.
+
+## References
+
+- `docs/components/bench.md` — benchmark component contract.
+- `docs/components/itests-pipeline.md` — integration load-testing contract.
+- `docs/adr/0001-testing-infrastructure.md` — three-tier testing decision.
