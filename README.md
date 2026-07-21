@@ -334,7 +334,15 @@ The bundle ships an in-process benchmark suite under `bench/` that exercises the
 ### Running
 
 ```bash
-php vendor/bin/phpbench run bench/ --report=aggregate --revs=3 --iterations=2
+composer bench
+```
+
+The script invokes `phpbench run --report=aggregate`. The default `runner.path` (`bench/`) is configured in `phpbench.json`, so the positional `bench/` argument is no longer required. For custom runs (extra `--revs`, `--iterations`, `--filter`):
+
+```bash
+php vendor/bin/phpbench run --report=aggregate --revs=3 --iterations=2
+# or, to filter a single subject:
+php vendor/bin/phpbench run --report=aggregate --filter=ResolveCacheHit
 ```
 
 The HTML report and per-subject memory samples are written to `bench/.bench/` (gitignored). Subjects honour `--filter=<substring>` for targeted re-runs.
