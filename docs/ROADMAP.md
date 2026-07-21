@@ -58,6 +58,74 @@ report; first itests report artifact is uploaded.
 
 ## Planned Waves
 
+### Wave 6 — Quality Gates (cross-cutting)
+
+**Goal:** wire the existing `phpstan/phpstan: ^1.10` and `friendsofphp/php-cs-fixer: ^3.0`
+`require-dev` entries into CI as enforced gates.
+
+**Scope:** see ADR-0006 for the seven mandatory properties. Implementation filed at
+`Issues/open/developer/DE-019_quality_gates.md`:
+- `phpstan` at level 6 with `phpstan-baseline.neon` for legacy drift.
+- `php-cs-fixer` with `@Symfony` ruleset + `native_function_invocation`; risky
+  rules explicitly disabled.
+- `.github/workflows/itests-smoke.yml` `quality-gates` job BEFORE `itests-smoke`
+  (gates the rest of CI on quality pass).
+
+**Owner:** architect (ADR approved) + developer (impl, `DE-019`).
+
+### Wave 7 — Observability (cross-cutting)
+
+**Goal:** introduce structured observability across the bundle's runtime hot paths
+via two parallel channels: PSR-3 logging and Symfony EventDispatcher.
+
+**Scope:** see ADR-0007 for the channel shape, the event catalogue, and the
+opt-in injection pattern. Implementation filed at
+`Issues/open/developer/DE-020_observability.md`:
+- 5 new event classes (`ShardResolvedEvent`, `ContextEnteredEvent`,
+  `ConnectionAcquiredEvent`, `FanOutStartedEvent`, `FanOutShardCompletedEvent`,
+  `FanOutFailedEvent`) + `AbstractShardEvent` base.
+- 4 hot-path components (`ShardResolver`, `CachedShardResolver`,
+  `ShardConnectionManager`, `ShardContext`, `ShardedFinder`) emit events +
+  log lines.
+- DI extension supports two new optional services (`logger`, `event_dispatcher`).
+
+**Owner:** architect (ADR approved) + developer (impl, `DE-020`).
+
+### Wave 8 — Multi-shard operations
+
+**Goal:** introduce two production-grade multi-shard operations: `shard:migrate --all`
+and `ShardContext::withEntities` Saga-pattern cross-shard transactions.
+
+**Scope:** see ADR-0008 for the concurrency model, partial-failure semantics, and
+event emission. Implementation filed at
+`Issues/open/developer/DE-021_multi_shard_operations.md`:
+- `shard:migrate --all` — concurrent Doctrine Migrations across every configured
+  shard with `proc_open`-spawned workers; bounded pool `min(8, $totalShards)`.
+- `ShardContext::withEntities(array, callable)` — Saga-pattern rollback on
+  per-shard failure.
+- 8 new event classes (3 migration + 5 saga).
+
+**Owner:** architect (ADR approved) + developer (impl, `DE-021`).
+
+### Wave 9 — Admin CLI + Replica routing
+
+**Goal:** ship three admin CLI commands for operator introspection plus a
+per-shard read-replica routing extension to `ShardedFinder`.
+
+**Scope:** see ADR-0009 for the command signatures and replica registry shape.
+Implementation filed at
+`Issues/open/developer/DE-022_admin_cli_replica_routing.md`:
+- `shard:list` — enumerate configured shards.
+- `shard:status` — health check each shard (primary + replicas) with
+  `proc_open`-spawned workers.
+- `shard:explain <key>` — show which shard a key routes to without persisting.
+- `ShardedFinder::find(..., replicaAware: true)` — opt-in replica routing with
+  primary fallback.
+- 3 new event classes (`ReplicaSelectedEvent`, `ReplicaUnreachableEvent`,
+  `ReplicaFallbackEvent`).
+
+**Owner:** architect (ADR approved) + developer (impl, `DE-022`).
+
 ### Wave 1 — Strategy Extensibility ADR
 
 **Goal:** lock down the public surface of custom strategies so that downstream bundles can rely on

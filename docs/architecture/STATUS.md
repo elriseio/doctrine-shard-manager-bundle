@@ -62,11 +62,15 @@ See `docs/adr/` for the ADR index.
 | ADR-0003 | `shard:add` vs `shard:migrate` semantics (Wave 2) | Accepted | 2026-07-21 |
 | ADR-0004 | Cross-shard read coordinator (Wave 4) | Accepted | 2026-07-21 |
 | ADR-0005 | PHP 8.3 migration (Wave 5, cross-cutting; ships as `2.0.0`) | Accepted | 2026-07-21 |
+| ADR-0006 | Quality Gates — phpstan + php-cs-fixer in CI (Wave 6) | Accepted | 2026-07-21 |
+| ADR-0007 | Observability — PSR-3 logging + Symfony EventDispatcher (Wave 7) | Accepted | 2026-07-21 |
+| ADR-0008 | Multi-shard operations — `shard:migrate --all` + cross-shard transactions (Wave 8) | Accepted | 2026-07-21 |
+| ADR-0009 | Admin CLI + read replica routing (Wave 9) | Accepted | 2026-07-21 |
 
-All five planned ADRs are now Accepted. The next ADR slot (ADR-0006) is reserved
-for parallel fan-out via Fibers (per ADR-0004 §Follow-up) or a future cross-cutting
-concern — see `docs/ROADMAP.md` and `Issues/open/architect/` for any newly-proposed
-architect work.
+All nine ADRs are now Accepted. The next ADR slot (ADR-0010) is reserved for
+Fibers-based parallel fan-out (per ADR-0004 §Follow-up), PHP 8.4 migration (per
+ADR-0005 §Follow-up), or a future cross-cutting concern — see `docs/ROADMAP.md`
+and `Issues/open/architect/` for any newly-proposed architect work.
 
 ## Known Architectural Risks
 
@@ -140,3 +144,18 @@ architect work.
   bump to `2.0.0`. Three PHP 8.3 features adopted: typed class constants,
   `#[\Override]` attribute, `get_resource_id()`. Follow-up developer task
   `DE-018` filed. Architect queue returns to empty after this entry.
+- **2026-07-21 (Wave 6 + Wave 7 + Wave 8 + Wave 9 — strategic forward plan)** —
+  `AR-007`, `AR-008`, `AR-009`, `AR-010` closed. Four new ADRs (ADR-0006, ADR-0007,
+  ADR-0008, ADR-0009) accepted on the same day, defining the next four waves:
+  - **ADR-0006** (`docs/adr/0006-quality-gates.md`) — phpstan level 6 +
+    php-cs-fixer dry-run as CI gates.
+  - **ADR-0007** (`docs/adr/0007-observability.md`) — PSR-3 + EventDispatcher
+    observability channel across `ShardResolver`, `ShardContext`,
+    `ShardConnectionManager`, `CachedShardResolver`, `ShardedFinder`.
+  - **ADR-0008** (`docs/adr/0008-multi-shard-operations.md`) — `shard:migrate --all`
+    + `ShardContext::withEntities` Saga-pattern cross-shard transactions.
+  - **ADR-0009** (`docs/adr/0009-admin-cli-replica-routing.md`) — three admin
+    CLI commands (`shard:list`, `shard:status`, `shard:explain`) + per-shard
+    read-replica routing with fallback semantics.
+  Four follow-up developer tasks filed: `DE-019`, `DE-020`, `DE-021`, `DE-022`.
+  All nine planned ADRs (ADR-0001..ADR-0009) are now Accepted.

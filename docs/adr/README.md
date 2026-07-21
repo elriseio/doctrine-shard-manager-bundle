@@ -13,10 +13,14 @@ consequences, and follow-up.
 | ADR-0003 | `shard:add` (destructive) vs `shard:migrate` (additive) semantics | Accepted | 2026-07-21 | architect |
 | ADR-0004 | Cross-shard read coordinator (Wave 4) | Accepted | 2026-07-21 | architect |
 | ADR-0005 | PHP 8.3 migration (Wave 5, cross-cutting; ships as `2.0.0`) | Accepted | 2026-07-21 | architect |
+| ADR-0006 | Quality Gates — phpstan + php-cs-fixer in CI (Wave 6, cross-cutting) | Accepted | 2026-07-21 | architect |
+| ADR-0007 | Observability — PSR-3 logging + Symfony EventDispatcher (Wave 7, cross-cutting) | Accepted | 2026-07-21 | architect |
+| ADR-0008 | Multi-shard operations — `shard:migrate --all` + cross-shard transactions (Wave 8) | Accepted | 2026-07-21 | architect |
+| ADR-0009 | Admin CLI + read replica routing (Wave 9) | Accepted | 2026-07-21 | architect |
 
-The next ADR slot (ADR-0006) is reserved for parallel fan-out via Fibers (per
-ADR-0004 §Follow-up) or a future cross-cutting concern — see `docs/ROADMAP.md` and
-`docs/architecture/STATUS.md`.
+The next ADR slot (ADR-0010) is reserved for Fibers-based parallel fan-out (per
+ADR-0004 §Follow-up), PHP 8.4 migration (per ADR-0005 §Follow-up), or a future
+cross-cutting concern — see `docs/ROADMAP.md` and `docs/architecture/STATUS.md`.
 
 ## ADR Template
 
