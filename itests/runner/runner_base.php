@@ -49,7 +49,7 @@ final class Runner
 
     public function __construct(array $argv)
     {
-        $opts = getopt('', ['dsn::', 'rows::', 'chunk::', 'reset', 'warmup', 'vendor::']);
+        $opts = getopt('', ['dsn:', 'rows:', 'chunk:', 'reset', 'warmup', 'vendor:']);
         $this->dsn = (string) ($opts['dsn'] ?? '');
         $this->rows = (int) ($opts['rows'] ?? 0);
         $this->chunk = (int) ($opts['chunk'] ?? 100);
