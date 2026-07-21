@@ -151,7 +151,7 @@ class CacheTestStrategy implements ShardStrategyInterface
 
 class ThrowingCachePool extends ArrayAdapter
 {
-    public function getItem($key): \Symfony\Component\Cache\CacheItem
+    public function getItem($key): CacheItem
     {
         throw new \RuntimeException('cache pool unavailable');
     }

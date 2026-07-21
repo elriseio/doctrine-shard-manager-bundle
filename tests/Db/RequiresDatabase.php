@@ -131,8 +131,9 @@ trait RequiresDatabase
      * @param array<string, mixed> $baseParams DSN-derived DBAL parameters (output of DsnParser::parse()).
      *                                         Expected keys: 'driver' ('pdo_mysql' | 'pdo_pgsql'),
      *                                         'host', 'port', 'user', 'password', optional 'dbname'.
-     * @return array<string, mixed> Same shape as input, with vendor-specific namespace keys
-     *                              rewritten: 'dbname' for MySQL/MariaDB, 'search_path' for PostgreSQL.
+     *
+     * @return array<string, mixed> same shape as input, with vendor-specific namespace keys
+     *                              rewritten: 'dbname' for MySQL/MariaDB, 'search_path' for PostgreSQL
      */
     private function applyFixtureNamespace(array $baseParams): array
     {
@@ -168,10 +169,7 @@ trait RequiresDatabase
             return $baseParams;
         }
 
-        throw new \RuntimeException(sprintf(
-            'Unsupported driver for fixture namespace isolation: %s',
-            $driver,
-        ));
+        throw new \RuntimeException(sprintf('Unsupported driver for fixture namespace isolation: %s', $driver));
     }
 
     private function resolveFixtureNamespace(): string
@@ -182,10 +180,7 @@ trait RequiresDatabase
             $candidate = trim($override);
 
             if (1 !== preg_match('/^[a-z][a-z0-9_]{0,62}$/', $candidate)) {
-                throw new \RuntimeException(sprintf(
-                    'SHARD_FIXTURE_NAMESPACE must match /^[a-z][a-z0-9_]{0,62}$/, got: %s',
-                    $candidate,
-                ));
+                throw new \RuntimeException(sprintf('SHARD_FIXTURE_NAMESPACE must match /^[a-z][a-z0-9_]{0,62}$/, got: %s', $candidate));
             }
 
             return $candidate;
