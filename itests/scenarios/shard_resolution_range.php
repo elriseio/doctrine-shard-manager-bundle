@@ -25,13 +25,12 @@ $vendor = str_starts_with($runner->getDsn(), 'pgsql:') ? 'pg' : 'mysql';
 $runner->setDbVendor($vendor);
 
 $strategy = new RangeShardStrategy(new RangeShardConfig(
-    totalShards: 4,
     shardPrefix: 'shard_',
-    ranges: [
-        ['from' => '2024-01-01', 'to' => '2024-12-31', 'shard_id' => 'shard_0'],
-        ['from' => '2025-01-01', 'to' => '2025-12-31', 'shard_id' => 'shard_1'],
-        ['from' => '2026-01-01', 'to' => '2026-12-31', 'shard_id' => 'shard_2'],
-        ['from' => '2027-01-01', 'to' => '2027-12-31', 'shard_id' => 'shard_3'],
+    rangeTable: [
+        ['min' => '2024-01-01', 'max' => '2024-12-31', 'shard' => 'shard_0'],
+        ['min' => '2025-01-01', 'max' => '2025-12-31', 'shard' => 'shard_1'],
+        ['min' => '2026-01-01', 'max' => '2026-12-31', 'shard' => 'shard_2'],
+        ['min' => '2027-01-01', 'max' => '2027-12-31', 'shard' => 'shard_3'],
     ],
 ));
 

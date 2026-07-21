@@ -106,21 +106,6 @@ parameters:
 			path: itests/scenarios/shard_resolution_range.php
 
 		-
-			message: "#^Missing parameter \\$rangeTable \\(array\\) in call to Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Config\\\\Dto\\\\RangeShardConfig constructor\\.$#"
-			count: 1
-			path: itests/scenarios/shard_resolution_range.php
-
-		-
-			message: "#^Unknown parameter \\$ranges in call to Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Config\\\\Dto\\\\RangeShardConfig constructor\\.$#"
-			count: 1
-			path: itests/scenarios/shard_resolution_range.php
-
-		-
-			message: "#^Unknown parameter \\$totalShards in call to Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Config\\\\Dto\\\\RangeShardConfig constructor\\.$#"
-			count: 1
-			path: itests/scenarios/shard_resolution_range.php
-
-		-
 			message: "#^Variable \\$argv might not be defined\\.$#"
 			count: 1
 			path: itests/scenarios/shard_resolution_range.php
