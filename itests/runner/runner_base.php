@@ -35,6 +35,7 @@ namespace Elrise\Bundle\DoctrineShardManager\Itests\Scenarios;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Tools\DsnParser;
 
 final class Runner
 {
@@ -98,7 +99,15 @@ final class Runner
     public function openConnection(): Connection
     {
         try {
-            return DriverManager::getConnection(['url' => $this->dsn]);
+            $params = (new DsnParser([
+                'mysql' => 'pdo_mysql',
+                'mariadb' => 'pdo_mysql',
+                'postgres' => 'pdo_pgsql',
+                'postgresql' => 'pdo_pgsql',
+                'pgsql' => 'pdo_pgsql',
+            ]))->parse($this->dsn);
+
+            return DriverManager::getConnection($params);
         } catch (\Throwable $e) {
             $this->emitError('open_connection', $e);
         }
