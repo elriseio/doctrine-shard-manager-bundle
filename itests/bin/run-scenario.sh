@@ -121,7 +121,6 @@ COUNTERS_AFTER="$(bash "${SCRIPT_DIR}/db-counters.sh" 2>/dev/null || true)"
 
 # Compute latency percentiles from the stderr stream.
 SAMPLES_PHP="$(cat <<'PHP'
-<?php
 $lines = file('php://stdin', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
 $boundaries = [];
 foreach ($lines as $line) {
@@ -135,15 +134,14 @@ for ($i = 1; $i < count($boundaries); $i++) {
     $deltaNs = $boundaries[$i] - $boundaries[$i - 1];
     $samples[] = round($deltaNs / 1e6, 4);
 }
-require __DIR__ . '/../runner/metrics.php';
+require getenv('METRICS_FILE');
 echo json_encode(\Elrise\Bundle\DoctrineShardManager\Itests\Runner\MetricsCollector::computePercentiles($samples));
 PHP
 )"
-SAMPLES_JSON="$(awk '/^##CHUNK_BOUNDARY##/ {print}' "$SCENARIO_STDERR" | php -r "$SAMPLES_PHP")"
+SAMPLES_JSON="$(awk '/^##CHUNK_BOUNDARY##/ {print}' "$SCENARIO_STDERR" | METRICS_FILE="${RUNNER_DIR}/metrics.php" php -r "$SAMPLES_PHP")"
 
 # Compose envelope via PHP so we keep numeric precision in counter deltas.
 ENVELOPE_PHP="$(cat <<PHP
-<?php
 \$before = [];
 \$after = [];
 foreach (explode("\n", trim(getenv('COUNTERS_BEFORE') ?? '')) as \$row) {
