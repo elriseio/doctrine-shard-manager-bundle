@@ -12,6 +12,18 @@ use PHPUnit\Framework\Attributes\Before;
 
 trait RequiresDatabase
 {
+    /**
+     * Default isolated namespace for PHPUnit fixtures.
+     *
+     * The integration suite and the itests/ scenarios historically shared the
+     * same database/schema, which caused vendor-specific DDL collisions on
+     * index, unique, and foreign-key names (uq_users_email, fk_orders_user,
+     * idx_events_order, etc.). Pinning fixtures to a dedicated 'phpunit'
+     * namespace keeps both suites runnable against the same compose stack
+     * without touching the itests/ tables.
+     */
+    private const DEFAULT_FIXTURE_NAMESPACE = 'phpunit';
+
     private ?Connection $databaseConnection = null;
 
     abstract protected function platformKey(): string;
@@ -32,14 +44,22 @@ trait RequiresDatabase
             throw new \RuntimeException(sprintf('Unable to read database fixture: %s', $fixturePath));
         }
 
-        $connectionParams = (new DsnParser([
+        $baseParams = (new DsnParser([
             'mysql' => 'pdo_mysql',
             'mariadb' => 'pdo_mysql',
             'postgres' => 'pdo_pgsql',
             'postgresql' => 'pdo_pgsql',
             'pgsql' => 'pdo_pgsql',
         ]))->parse($dsn);
-        $this->databaseConnection = DriverManager::getConnection($connectionParams);
+
+        $namespace = $this->resolveFixtureNamespace();
+        $isolatedParams = $this->applyFixtureNamespace($baseParams);
+        $this->databaseConnection = DriverManager::getConnection($isolatedParams);
+
+        if ('pdo_pgsql' === ($isolatedParams['driver'] ?? '')) {
+            $this->databaseConnection->executeStatement(sprintf('SET search_path TO "%s", public', str_replace('"', '""', $namespace)));
+        }
+
         $this->executeStatements($sql);
     }
 
@@ -93,6 +113,78 @@ trait RequiresDatabase
         }
 
         return $fixturePath;
+    }
+
+    /**
+     * Vendor-aware namespace isolation.
+     *
+     * MySQL namespaces live at the database level: connect without dbname,
+     * CREATE DATABASE IF NOT EXISTS phpunit, reconnect with dbname=phpunit.
+     * PostgreSQL namespaces live at the schema level: CREATE SCHEMA IF NOT
+     * EXISTS phpunit inside the existing database, then set search_path so
+     * unqualified table references resolve inside the schema.
+     *
+     * Override with SHARD_FIXTURE_NAMESPACE env var (lowercase identifier,
+     * up to 63 chars); the override must be explicit and validated.
+     */
+    private function applyFixtureNamespace(array $baseParams): array
+    {
+        $namespace = $this->resolveFixtureNamespace();
+        $driver = (string) ($baseParams['driver'] ?? '');
+
+        if ('pdo_mysql' === $driver) {
+            $bootstrapParams = $baseParams;
+            unset($bootstrapParams['dbname']);
+
+            $bootstrap = DriverManager::getConnection($bootstrapParams);
+            $bootstrap->executeStatement(sprintf(
+                'CREATE DATABASE IF NOT EXISTS `%s`',
+                str_replace('`', '``', $namespace),
+            ));
+            $bootstrap->close();
+
+            $baseParams['dbname'] = $namespace;
+
+            return $baseParams;
+        }
+
+        if ('pdo_pgsql' === $driver) {
+            $bootstrap = DriverManager::getConnection($baseParams);
+            $bootstrap->executeStatement(sprintf(
+                'CREATE SCHEMA IF NOT EXISTS "%s"',
+                str_replace('"', '""', $namespace),
+            ));
+            $bootstrap->close();
+
+            $baseParams['search_path'] = $namespace.',public';
+
+            return $baseParams;
+        }
+
+        throw new \RuntimeException(sprintf(
+            'Unsupported driver for fixture namespace isolation: %s',
+            $driver,
+        ));
+    }
+
+    private function resolveFixtureNamespace(): string
+    {
+        $override = $_SERVER['SHARD_FIXTURE_NAMESPACE'] ?? $_ENV['SHARD_FIXTURE_NAMESPACE'] ?? getenv('SHARD_FIXTURE_NAMESPACE');
+
+        if (is_string($override) && '' !== trim($override)) {
+            $candidate = trim($override);
+
+            if (1 !== preg_match('/^[a-z][a-z0-9_]{0,62}$/', $candidate)) {
+                throw new \RuntimeException(sprintf(
+                    'SHARD_FIXTURE_NAMESPACE must match /^[a-z][a-z0-9_]{0,62}$/, got: %s',
+                    $candidate,
+                ));
+            }
+
+            return $candidate;
+        }
+
+        return self::DEFAULT_FIXTURE_NAMESPACE;
     }
 
     private function executeStatements(string $sql): void
