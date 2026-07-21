@@ -96,6 +96,13 @@ final class Configuration implements ConfigurationInterface
                     ->end()
                 ->end()
 
+                ->arrayNode('finder')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->booleanNode('replica_aware')->defaultFalse()->end()
+                    ->end()
+                ->end()
+
                 ->arrayNode('observability')
                     ->addDefaultsIfNotSet()
                     ->children()

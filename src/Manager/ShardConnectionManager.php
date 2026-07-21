@@ -18,6 +18,9 @@ final class ShardConnectionManager implements ShardConnectionManagerInterface
 
     private readonly LoggerInterface $logger;
 
+    /**
+     * @param array<string, Connection|array{primary: Connection, replicas?: list<Connection>}> $connections
+     */
     public function __construct(
         private readonly array $connections = [],
         ?LoggerInterface $logger = null,
@@ -26,14 +29,49 @@ final class ShardConnectionManager implements ShardConnectionManagerInterface
         $this->logger = $logger ?? new NullLogger();
     }
 
+    /**
+     * @return list<string>
+     */
+    public function listShardIds(): array
+    {
+        return array_keys($this->connections);
+    }
+
+    /**
+     * @return array{primary: Connection, replicas: list<Connection>}
+     */
+    public function describeShard(string $shardId): array
+    {
+        $entry = $this->connections[$shardId] ?? throw new MissingShardConnectionException("Connection for shard '$shardId' not found.");
+
+        if (\is_array($entry) && \array_key_exists('primary', $entry)) {
+            return [
+                'primary' => $entry['primary'],
+                'replicas' => $entry['replicas'] ?? [],
+            ];
+        }
+
+        if (!$entry instanceof Connection) {
+            throw new MissingShardConnectionException("Shard '$shardId' has malformed connection configuration.");
+        }
+
+        return ['primary' => $entry, 'replicas' => []];
+    }
+
     #[\Override]
     public function getConnectionForShard(string $shardId): Connection
     {
-        if (!isset($this->connections[$shardId])) {
-            throw new MissingShardConnectionException("Connection for shard '$shardId' not found.");
+        $entry = $this->connections[$shardId] ?? throw new MissingShardConnectionException("Connection for shard '$shardId' not found.");
+
+        if ($entry instanceof Connection) {
+            return $entry;
         }
 
-        return $this->connections[$shardId];
+        if (\is_array($entry) && isset($entry['primary'])) {
+            return $entry['primary'];
+        }
+
+        throw new MissingShardConnectionException("Shard '$shardId' has malformed connection configuration.");
     }
 
     #[\Override]

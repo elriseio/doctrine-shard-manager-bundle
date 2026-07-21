@@ -30,4 +30,18 @@ interface ShardConnectionManagerInterface
      * @return Connection the current Doctrine DBAL connection
      */
     public function getCurrentConnection(): Connection;
+
+    /**
+     * List all configured shard ids.
+     *
+     * @return list<string>
+     */
+    public function listShardIds(): array;
+
+    /**
+     * Describe the connection shape for a given shard.
+     *
+     * @return array{primary: Connection, replicas: list<Connection>}
+     */
+    public function describeShard(string $shardId): array;
 }

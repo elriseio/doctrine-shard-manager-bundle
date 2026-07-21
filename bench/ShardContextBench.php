@@ -72,6 +72,16 @@ final class ShardContextBench
             {
                 throw new \RuntimeException('not used');
             }
+
+            public function listShardIds(): array
+            {
+                return ['shard_3'];
+            }
+
+            public function describeShard(string $shardId): array
+            {
+                throw new \RuntimeException('not used');
+            }
         };
 
         $resolver = new class implements ShardResolverInterface {

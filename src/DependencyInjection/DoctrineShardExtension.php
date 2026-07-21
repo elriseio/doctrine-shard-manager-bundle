@@ -28,9 +28,11 @@ final class DoctrineShardExtension extends Extension
 
         $container->setParameter('doctrine_shard.shard', $config['shard']);
         $container->setParameter('doctrine_shard.sharding_configs', $config['sharding_configs'] ?? []);
+        $container->setParameter('doctrine_shard.finder.replica_aware', $config['finder']['replica_aware'] ?? false);
 
         $this->applyResolverCacheWiring($container, $config['resolver']['cache'] ?? []);
         $this->applyObservabilityWiring($container, $config['observability'] ?? []);
+        $this->applyFinderWiring($container, $config['finder'] ?? []);
     }
 
     private function applyResolverCacheWiring(ContainerBuilder $container, array $cacheConfig): void
@@ -92,6 +94,16 @@ final class DoctrineShardExtension extends Extension
         if ($container->hasDefinition(ShardedFinder::class)) {
             $definition = $container->getDefinition(ShardedFinder::class);
             $definition->setArgument('$eventDispatcher', $dispatcherArgument);
+        }
+    }
+
+    private function applyFinderWiring(ContainerBuilder $container, array $finderConfig): void
+    {
+        $replicaAware = (bool) ($finderConfig['replica_aware'] ?? false);
+
+        if ($container->hasDefinition(ShardedFinder::class)) {
+            $definition = $container->getDefinition(ShardedFinder::class);
+            $definition->setArgument('$defaultReplicaAware', $replicaAware);
         }
     }
 

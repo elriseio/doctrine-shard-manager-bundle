@@ -14,8 +14,8 @@ state machine) and resolves each shard's `Connection` directly via
 
 | Method | Input | Output |
 |---|---|---|
-| `__construct(ShardConnectionManager $connectionManager)` | connection manager (DI) | n/a |
-| `find(callable $query, array $shardIds): \Generator` | per-shard query callable + shard id list | lazy `\Generator<mixed>` yielding one row at a time |
+| `__construct(ShardConnectionManagerInterface $connectionManager, ?EventDispatcherInterface $eventDispatcher = null, bool $defaultReplicaAware = false)` | connection manager + optional dispatcher + replica-aware default | n/a |
+| `find(callable $query, array $shardIds, bool $replicaAware = false): \Generator` | per-shard query callable + shard id list + replica-aware flag | lazy `\Generator<mixed>` yielding one row at a time |
 
 The `$query` callable signature is `function (Connection $conn): iterable<mixed>`.
 It receives the shard's `Connection` and returns any iterable (typically a
@@ -27,15 +27,32 @@ iteration order. The caller is responsible for resolving these via
 `ShardStrategyInterface::resolveShardId()` (or any strategy). `ShardedFinder` does
 not consult the strategy itself.
 
+The `$replicaAware` flag (Wave 9 / ADR-0009) enables read-replica routing when true.
+Per-call override takes precedence over the constructor `$defaultReplicaAware`.
+Emits `ReplicaSelectedEvent`, `ReplicaUnreachableEvent`, and `ReplicaFallbackEvent`
+on the injected `EventDispatcherInterface`. When `false` (default), the
+primary-only path is preserved unchanged.
+
 ## Configuration
+
+```yaml
+doctrine_shard:
+    finder:
+        replica_aware: false   # default; set true to enable replica routing globally
+
+# The ShardedFinder service definition picks up the YAML key via the bundle's
+# DI extension (applyFinderWiring -> $defaultReplicaAware).
+```
+
+`ShardedFinder` may also be wired manually:
 
 ```yaml
 Elrise\Bundle\DoctrineShardManager\Finder\ShardedFinder:
     arguments:
-        $connectionManager: '@Elrise\Bundle\DoctrineShardManager\Manager\ShardConnectionManager'
+        $connectionManager: '@Elrise\Bundle\DoctrineShardManager\Contract\ShardConnectionManagerInterface'
+        $eventDispatcher: '@event_dispatcher'
+        $defaultReplicaAware: true
 ```
-
-(Or auto-wired via the bundle's DI extension. The service has no public tag.)
 
 ## Invariants
 
@@ -119,7 +136,13 @@ foreach ($rows as $row) {
 
 ## Source
 
-- `src/Finder/ShardedFinder.php` (added by DE-017)
-- `src/Manager/ShardConnectionManager.php` (resolved per shard)
+- `src/Finder/ShardedFinder.php` (added by DE-017, extended by DE-022)
+- `src/Manager/ShardConnectionManager.php` (resolved per shard; replica-aware descriptor added by DE-022)
+- `src/Resolver/ShardResolverConnectionConfig.php` (per-shard connection shape, DE-022)
+- `src/Event/ReplicaSelectedEvent.php` (DE-022)
+- `src/Event/ReplicaUnreachableEvent.php` (DE-022)
+- `src/Event/ReplicaFallbackEvent.php` (DE-022)
 - `src/Context/ShardContext.php` (bypassed intentionally — see ADR-0004 §Q1)
 - `docs/architecture.md::I6` (re-entrancy invariant honored)
+- `docs/adr/0004-cross-shard-read-coordinator.md`
+- `docs/adr/0009-admin-cli-replica-routing.md`

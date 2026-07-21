@@ -171,6 +171,21 @@ parameters:
 			path: src/Command/AddShardCommand.php
 
 		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Command\\\\ShardExplainCommand\\:\\:__construct\\(\\) has parameter \\$shardingConfigs with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Command/ShardExplainCommand.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Command\\\\ShardListCommand\\:\\:__construct\\(\\) has parameter \\$shardingConfigs with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Command/ShardListCommand.php
+
+		-
+			message: "#^Property Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Command\\\\ShardListCommand\\:\\:\\$resolver is never read, only written\\.$#"
+			count: 1
+			path: src/Command/ShardListCommand.php
+
+		-
 			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Command\\\\ShardMigrateCommand\\:\\:finaliseAllRun\\(\\) has parameter \\$reports with no value type specified in iterable type array\\.$#"
 			count: 1
 			path: src/Command/ShardMigrateCommand.php
@@ -236,6 +251,11 @@ parameters:
 			path: src/DependencyInjection/Configuration.php
 
 		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\DependencyInjection\\\\DoctrineShardExtension\\:\\:applyFinderWiring\\(\\) has parameter \\$finderConfig with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/DependencyInjection/DoctrineShardExtension.php
+
+		-
 			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\DependencyInjection\\\\DoctrineShardExtension\\:\\:applyObservabilityWiring\\(\\) has parameter \\$observabilityConfig with no value type specified in iterable type array\\.$#"
 			count: 1
 			path: src/DependencyInjection/DoctrineShardExtension.php
@@ -296,6 +316,21 @@ parameters:
 			path: src/Event/MigrationStartedEvent.php
 
 		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Event\\\\ReplicaFallbackEvent\\:\\:getLogContext\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Event/ReplicaFallbackEvent.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Event\\\\ReplicaSelectedEvent\\:\\:getLogContext\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Event/ReplicaSelectedEvent.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Event\\\\ReplicaUnreachableEvent\\:\\:getLogContext\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Event/ReplicaUnreachableEvent.php
+
+		-
 			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Event\\\\SagaCompletedEvent\\:\\:getLogContext\\(\\) return type has no value type specified in iterable type array\\.$#"
 			count: 1
 			path: src/Event/SagaCompletedEvent.php
@@ -349,11 +384,6 @@ parameters:
 			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Manager\\\\EntityManagerProxy\\:\\:__construct\\(\\) has parameter \\$entityManagers with no value type specified in iterable type array\\.$#"
 			count: 1
 			path: src/Manager/EntityManagerProxy.php
-
-		-
-			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Manager\\\\ShardConnectionManager\\:\\:__construct\\(\\) has parameter \\$connections with no value type specified in iterable type array\\.$#"
-			count: 1
-			path: src/Manager/ShardConnectionManager.php
 
 		-
 			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Repository\\\\ShardedRepository\\:\\:findBy\\(\\) has parameter \\$criteria with no value type specified in iterable type array\\.$#"
