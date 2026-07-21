@@ -43,10 +43,26 @@ final readonly class ShardResolver implements ShardResolverInterface
         $strategy = $this->getStrategy($conf['strategy']);
 
         $value = is_array($key)
-            ? array_intersect_key($criteria, array_flip($key))
+            ? $this->buildCompositeCriteria($criteria, $key, $entityClass)
             : ($criteria[$key] ?? throw new RuntimeException("Missing key '$key' in criteria"));
 
         return $strategy->resolveShardId($value, $this->buildOptions($conf));
+    }
+
+    /**
+     * @param list<string> $requiredKeys
+     */
+    private function buildCompositeCriteria(array $criteria, array $requiredKeys, string $entityClass): array
+    {
+        $subset = [];
+        foreach ($requiredKeys as $requiredKey) {
+            if (!array_key_exists($requiredKey, $criteria)) {
+                throw new RuntimeException("Missing key '$requiredKey' in criteria for $entityClass");
+            }
+            $subset[$requiredKey] = $criteria[$requiredKey];
+        }
+
+        return $subset;
     }
 
     private function extractShardingKey(object $entity, string|array $key): mixed
