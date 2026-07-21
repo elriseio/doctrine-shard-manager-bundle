@@ -21,6 +21,8 @@
         "doctrine/dbal": "^4.2",
         "doctrine/migrations": "^3.7",
         "doctrine/orm": "^3.3",
+        "psr/log": "^3.0",
+        "symfony/event-dispatcher-contracts": "^3.0",
         "symfony/framework-bundle": "7.2.*"
     },
     "autoload": {

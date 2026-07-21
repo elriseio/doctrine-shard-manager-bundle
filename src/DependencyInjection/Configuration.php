@@ -96,6 +96,14 @@ final class Configuration implements ConfigurationInterface
                     ->end()
                 ->end()
 
+                ->arrayNode('observability')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->scalarNode('logger')->defaultNull()->end()
+                        ->scalarNode('event_dispatcher')->defaultNull()->end()
+                    ->end()
+                ->end()
+
             ->end();
 
         return $treeBuilder;

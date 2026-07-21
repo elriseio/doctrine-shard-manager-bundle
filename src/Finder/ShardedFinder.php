@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace Elrise\Bundle\DoctrineShardManager\Finder;
 
 use Doctrine\DBAL\Connection;
+use Elrise\Bundle\DoctrineShardManager\Event\FanOutFailedEvent;
+use Elrise\Bundle\DoctrineShardManager\Event\FanOutShardCompletedEvent;
+use Elrise\Bundle\DoctrineShardManager\Event\FanOutStartedEvent;
 use Elrise\Bundle\DoctrineShardManager\Manager\ShardConnectionManager;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Read-only helper that fans a query out to multiple shards and yields
@@ -25,8 +29,11 @@ use Elrise\Bundle\DoctrineShardManager\Manager\ShardConnectionManager;
  */
 final class ShardedFinder
 {
+    private bool $started = false;
+
     public function __construct(
         private readonly ShardConnectionManager $connectionManager,
+        private readonly ?EventDispatcherInterface $eventDispatcher = null,
     ) {
     }
 
@@ -40,22 +47,40 @@ final class ShardedFinder
      */
     public function find(callable $query, array $shardIds): \Generator
     {
+        if (!$this->started) {
+            $this->started = true;
+            $this->eventDispatcher?->dispatch(new FanOutStartedEvent(\count($shardIds), array_values($shardIds)));
+        }
+
         foreach ($shardIds as $shardId) {
+            $start = hrtime(true);
+            $rowCount = 0;
+
             try {
                 $connection = $this->connectionManager->getConnectionForShard($shardId);
             } catch (\Throwable $e) {
+                $durationUs = (int) ((hrtime(true) - $start) / 1000);
+                $this->eventDispatcher?->dispatch(new FanOutFailedEvent($shardId, 'connection_resolution', $e));
+
                 throw new \RuntimeException(sprintf("ShardedFinder failed on shard '%s' during connection resolution: %s", $shardId, $e->getMessage()), 0, $e);
             }
 
             try {
                 $rows = $query($connection);
             } catch (\Throwable $e) {
+                $durationUs = (int) ((hrtime(true) - $start) / 1000);
+                $this->eventDispatcher?->dispatch(new FanOutFailedEvent($shardId, 'query_execution', $e));
+
                 throw new \RuntimeException(sprintf("ShardedFinder failed on shard '%s' during query: %s", $shardId, $e->getMessage()), 0, $e);
             }
 
             foreach ($rows as $row) {
+                ++$rowCount;
                 yield $row;
             }
+
+            $durationUs = (int) ((hrtime(true) - $start) / 1000);
+            $this->eventDispatcher?->dispatch(new FanOutShardCompletedEvent($shardId, $rowCount, $durationUs));
         }
     }
 }

@@ -6,13 +6,22 @@ namespace Elrise\Bundle\DoctrineShardManager\Resolver;
 
 use Elrise\Bundle\DoctrineShardManager\Attribute\Sharding;
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardResolverInterface;
+use Elrise\Bundle\DoctrineShardManager\Event\ShardResolvedEvent;
+use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
-final readonly class ShardResolver implements ShardResolverInterface
+final class ShardResolver implements ShardResolverInterface
 {
+    private readonly LoggerInterface $logger;
+
     public function __construct(
-        private array $strategies,
-        private array $shardingConfigs = [],
+        private readonly array $strategies,
+        private readonly array $shardingConfigs = [],
+        ?LoggerInterface $logger = null,
+        private readonly ?EventDispatcherInterface $eventDispatcher = null,
     ) {
+        $this->logger = $logger ?? new NullLogger();
     }
 
     #[\Override]
@@ -24,7 +33,7 @@ final readonly class ShardResolver implements ShardResolverInterface
         $shardKey = $this->extractShardingKey($entity, $conf['key']);
         $strategy = $this->getStrategy($conf['strategy']);
 
-        return $strategy->resolveShardId($shardKey, $this->buildOptions($conf));
+        return $this->observeResolve($entityClass, $conf['strategy'], fn (): string => $strategy->resolveShardId($shardKey, $this->buildOptions($conf)), false);
     }
 
     #[\Override]
@@ -33,7 +42,7 @@ final readonly class ShardResolver implements ShardResolverInterface
         $conf = $this->getShardingConfig($entityClass);
         $strategy = $this->getStrategy($conf['strategy']);
 
-        return $strategy->resolveShardId($id, $this->buildOptions($conf));
+        return $this->observeResolve($entityClass, $conf['strategy'], fn (): string => $strategy->resolveShardId($id, $this->buildOptions($conf)), false);
     }
 
     #[\Override]
@@ -47,7 +56,26 @@ final readonly class ShardResolver implements ShardResolverInterface
             ? $this->buildCompositeCriteria($criteria, $key, $entityClass)
             : ($criteria[$key] ?? throw new \RuntimeException("Missing key '$key' in criteria"));
 
-        return $strategy->resolveShardId($value, $this->buildOptions($conf));
+        return $this->observeResolve($entityClass, $conf['strategy'], fn (): string => $strategy->resolveShardId($value, $this->buildOptions($conf)), false);
+    }
+
+    private function observeResolve(string $fqn, string $strategy, callable $producer, bool $cacheHit): string
+    {
+        $start = hrtime(true);
+        $shardId = $producer();
+        $durationUs = (int) ((hrtime(true) - $start) / 1000);
+
+        $this->logger->debug('ShardResolver resolved shard id', [
+            'fqn' => $fqn,
+            'strategy' => $strategy,
+            'shard_id' => $shardId,
+            'cache_hit' => $cacheHit,
+            'duration_us' => $durationUs,
+        ]);
+
+        $this->eventDispatcher?->dispatch(new ShardResolvedEvent($fqn, $strategy, $shardId, $cacheHit, $durationUs));
+
+        return $shardId;
     }
 
     /**

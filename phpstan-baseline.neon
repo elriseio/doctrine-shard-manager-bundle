@@ -221,9 +221,54 @@ parameters:
 			path: src/DependencyInjection/Configuration.php
 
 		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\DependencyInjection\\\\DoctrineShardExtension\\:\\:applyObservabilityWiring\\(\\) has parameter \\$observabilityConfig with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/DependencyInjection/DoctrineShardExtension.php
+
+		-
 			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\DependencyInjection\\\\DoctrineShardExtension\\:\\:applyResolverCacheWiring\\(\\) has parameter \\$cacheConfig with no value type specified in iterable type array\\.$#"
 			count: 1
 			path: src/DependencyInjection/DoctrineShardExtension.php
+
+		-
+			message: "#^Access to undefined constant static\\(Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Event\\\\AbstractShardEvent\\)\\:\\:NAME\\.$#"
+			count: 1
+			path: src/Event/AbstractShardEvent.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Event\\\\AbstractShardEvent\\:\\:getLogContext\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Event/AbstractShardEvent.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Event\\\\ConnectionAcquiredEvent\\:\\:getLogContext\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Event/ConnectionAcquiredEvent.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Event\\\\ContextEnteredEvent\\:\\:getLogContext\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Event/ContextEnteredEvent.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Event\\\\FanOutFailedEvent\\:\\:getLogContext\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Event/FanOutFailedEvent.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Event\\\\FanOutShardCompletedEvent\\:\\:getLogContext\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Event/FanOutShardCompletedEvent.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Event\\\\FanOutStartedEvent\\:\\:getLogContext\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Event/FanOutStartedEvent.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Event\\\\ShardResolvedEvent\\:\\:getLogContext\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Event/ShardResolvedEvent.php
 
 		-
 			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Listener\\\\ShardResolverListener\\:\\:prePersist\\(\\) has parameter \\$args with generic class Doctrine\\\\Persistence\\\\Event\\\\LifecycleEventArgs but does not specify its types\\: TObjectManager$#"
@@ -272,11 +317,21 @@ parameters:
 
 		-
 			message: "#^Call to an undefined method Psr\\\\Cache\\\\CacheItemPoolInterface\\:\\:get\\(\\)\\.$#"
-			count: 3
+			count: 1
 			path: src/Resolver/CachedShardResolver.php
 
 		-
 			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Resolver\\\\CachedShardResolver\\:\\:resolveShardIdFromCriteria\\(\\) has parameter \\$criteria with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Resolver/CachedShardResolver.php
+
+		-
+			message: "#^Property Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Resolver\\\\CachedShardResolver\\:\\:\\$eventDispatcher is never read, only written\\.$#"
+			count: 1
+			path: src/Resolver/CachedShardResolver.php
+
+		-
+			message: "#^Property Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Resolver\\\\CachedShardResolver\\:\\:\\$logger is never read, only written\\.$#"
 			count: 1
 			path: src/Resolver/CachedShardResolver.php
 

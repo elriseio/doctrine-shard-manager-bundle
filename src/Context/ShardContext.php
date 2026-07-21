@@ -8,36 +8,46 @@ use Elrise\Bundle\DoctrineShardManager\Contract\EntityManagerProxyInterface;
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardConnectionManagerInterface;
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardContextInterface;
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardResolverInterface;
+use Elrise\Bundle\DoctrineShardManager\Event\ContextEnteredEvent;
+use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 final class ShardContext implements ShardContextInterface
 {
     private ?string $currentShardId = null;
 
+    private readonly LoggerInterface $logger;
+
     public function __construct(
         private ShardResolverInterface $resolver,
         private ShardConnectionManagerInterface $connectionManager,
         private EntityManagerProxyInterface $entityManagerProxy,
+        ?LoggerInterface $logger = null,
+        private readonly ?EventDispatcherInterface $eventDispatcher = null,
     ) {
+        $this->logger = $logger ?? new NullLogger();
     }
 
     #[\Override]
     public function withEntity(object $entity, callable $callback): mixed
     {
         $shardId = $this->resolver->resolveShardId($entity);
-        $this->connectionManager->switchToShard($shardId);
-        $em = $this->entityManagerProxy->forShard($shardId);
-        $this->currentShardId = $shardId;
 
-        try {
+        return $this->runInShardContext($shardId, 'withEntity', function ($em) use ($callback, $shardId) {
             return $callback($em, $shardId);
-        } finally {
-            $this->currentShardId = null;
-        }
+        });
     }
 
     #[\Override]
     public function withShard(string $shardId, callable $callback): mixed
     {
+        return $this->runInShardContext($shardId, 'withShard', fn ($em) => $callback($em));
+    }
+
+    private function runInShardContext(string $shardId, string $callbackType, callable $callback): mixed
+    {
+        $start = hrtime(true);
         $this->connectionManager->switchToShard($shardId);
         $em = $this->entityManagerProxy->forShard($shardId);
         $this->currentShardId = $shardId;
@@ -46,6 +56,15 @@ final class ShardContext implements ShardContextInterface
             return $callback($em);
         } finally {
             $this->currentShardId = null;
+            $durationUs = (int) ((hrtime(true) - $start) / 1000);
+
+            $this->logger->debug('ShardContext entered', [
+                'shard_id' => $shardId,
+                'callback_type' => $callbackType,
+                'duration_us' => $durationUs,
+            ]);
+
+            $this->eventDispatcher?->dispatch(new ContextEnteredEvent($shardId, $callbackType, $durationUs));
         }
     }
 

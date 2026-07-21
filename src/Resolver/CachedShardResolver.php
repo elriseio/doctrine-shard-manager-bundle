@@ -6,6 +6,9 @@ namespace Elrise\Bundle\DoctrineShardManager\Resolver;
 
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardResolverInterface;
 use Psr\Cache\CacheItemPoolInterface;
+use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Wave 3 / DE-015 — PSR-6 memoising decorator for {@see ShardResolverInterface}.
@@ -24,25 +27,27 @@ class CachedShardResolver implements ShardResolverInterface
 {
     private const string CACHE_KEY_PREFIX = 'shard_resolver::';
 
+    private readonly LoggerInterface $logger;
+
     public function __construct(
         private readonly ShardResolverInterface $inner,
         private readonly CacheItemPoolInterface $cache,
+        ?LoggerInterface $logger = null,
+        private readonly ?EventDispatcherInterface $eventDispatcher = null,
     ) {
+        $this->logger = $logger ?? new NullLogger();
     }
 
     #[\Override]
     public function resolveShardId(object $entity): string
     {
-        return $this->cache->get(
-            $this->cacheKeyForEntity($entity),
-            fn (): string => $this->inner->resolveShardId($entity),
-        );
+        return $this->remember($this->cacheKeyForEntity($entity), fn (): string => $this->inner->resolveShardId($entity));
     }
 
     #[\Override]
     public function resolveShardIdFromId(mixed $id, string $entityClass): string
     {
-        return $this->cache->get(
+        return $this->remember(
             $this->cacheKeyForEntityClass($entityClass, 'id', $id),
             fn (): string => $this->inner->resolveShardIdFromId($id, $entityClass),
         );
@@ -51,9 +56,23 @@ class CachedShardResolver implements ShardResolverInterface
     #[\Override]
     public function resolveShardIdFromCriteria(array $criteria, string $entityClass): string
     {
-        return $this->cache->get(
+        return $this->remember(
             $this->cacheKeyForEntityClass($entityClass, 'criteria', $criteria),
             fn (): string => $this->inner->resolveShardIdFromCriteria($criteria, $entityClass),
+        );
+    }
+
+    private function remember(string $key, callable $producer): string
+    {
+        $cacheHit = true;
+
+        return $this->cache->get(
+            $key,
+            function () use ($producer, &$cacheHit): string {
+                $cacheHit = false;
+
+                return $producer();
+            },
         );
     }
 
