@@ -5,15 +5,16 @@
     "license": "MIT",
     "authors": [
         {
-            "name": "Alex",
-            "email": "alexk@elrise.ru"
+            "name": "Alex K",
+            "email": "alexk@elrise.io"
         }
     ],
     "require": {
         "php": ">=8.2",
-        "symfony/framework-bundle": "7.2.*",
+        "doctrine/dbal": "^4.2",
+        "doctrine/migrations": "^3.7",
         "doctrine/orm": "^3.3",
-        "doctrine/dbal": "^4.2"
+        "symfony/framework-bundle": "7.2.*"
     },
     "autoload": {
         "psr-4": {
@@ -22,7 +23,7 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "Elrise\\Bundle\\DoctrineShardManager\\Tests\\": "tests/"
+            "Elrise\\Bundle\\DoctrineShardManager\\Tests\\": "tests/",
             "Elrise\\Bundle\\DoctrineShardManager\\Bench\\": "bench/"
         }
     },
