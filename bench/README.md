@@ -53,6 +53,18 @@ live report supersedes this snapshot.
 | `RangeShardStrategyBench::benchResolveCold` | 525.196 ms |
 | `UuidShardStrategyBench::benchResolve` | 60.032 ms |
 | `UuidShardStrategyBench::benchGenerateUuid` | 122.089 ms |
+| `ShardResolverBench::benchResolveFromEntity` | 20.000 μs |
+| `ShardResolverBench::benchResolveFromId` | 16.000 μs |
+| `ShardResolverBench::benchResolveFromCriteria` | 25.000 μs |
+| `ShardConnectionManagerBench::benchSwitchToShard4` | 2.000 μs |
+| `ShardConnectionManagerBench::benchSwitchToShard16` | 1.000 μs |
+| `ShardConnectionManagerBench::benchSwitchToShard64` | 1.000 μs |
+| `ShardConnectionManagerBench::benchGetConnectionForShard4` | 1.000 μs |
+| `ShardConnectionManagerBench::benchGetConnectionForShard16` | 0.000 μs |
+| `ShardConnectionManagerBench::benchGetConnectionForShard64` | 0.000 μs |
+| `ShardContextBench::benchWithShard` | 1.000 μs |
+| `ShardContextBench::benchWithEntity` | 2.000 μs |
+| `ShardedRepositoryBench::benchFindOneById` | 765.000 μs |
 
 ## Subject plan
 
