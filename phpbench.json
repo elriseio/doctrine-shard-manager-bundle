@@ -1,0 +1,4 @@
+{
+    "$schema": "vendor/phpbench/phpbench/phpbench.json.dist",
+    "runner.bootstrap": "vendor/autoload.php"
+}

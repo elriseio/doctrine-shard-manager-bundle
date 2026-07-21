@@ -39,6 +39,21 @@ vendor/bin/phpbench --help
 Benchmark output is generated locally. Record a representative sample in this README only when
 a subject issue requires a baseline update; do not commit live machine output.
 
+## Sample Report
+
+Run on PHP 8.5 with one revision and one iteration as a representative smoke sample; the
+live report supersedes this snapshot.
+
+| Subject | Time |
+|---|---|
+| `HashShardStrategyBench::benchResolveCacheMiss` | 76.526 ms |
+| `HashShardStrategyBench::benchResolveCacheHit` | 122.668 ms |
+| `HashShardStrategyBench::benchResolveKeyTypes` | 82.030 ms |
+| `RangeShardStrategyBench::benchResolveHot` | 57.120 ms |
+| `RangeShardStrategyBench::benchResolveCold` | 525.196 ms |
+| `UuidShardStrategyBench::benchResolve` | 60.032 ms |
+| `UuidShardStrategyBench::benchGenerateUuid` | 122.089 ms |
+
 ## Subject plan
 
 | Subject | Owner issue | Scope |
