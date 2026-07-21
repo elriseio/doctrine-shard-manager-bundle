@@ -10,6 +10,7 @@ use Elrise\Bundle\DoctrineShardManager\Resolver\CachedShardResolver;
 use Elrise\Bundle\DoctrineShardManager\Resolver\ShardResolver;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
+use Symfony\Component\Cache\CacheItem;
 
 class CachedShardResolverTest extends TestCase
 {
@@ -53,6 +54,58 @@ class CachedShardResolverTest extends TestCase
 
         $this->expectException(\RuntimeException::class);
         $decorated->resolveShardId($entity);
+    }
+
+    public function testResolveShardIdFromIdCachesByDiscriminator(): void
+    {
+        $strategy = new CacheTestStrategy();
+        $inner = new ShardResolver(['hash' => $strategy]);
+        $cache = new ArrayAdapter();
+        $decorated = new CachedShardResolver($inner, $cache);
+
+        $this->assertSame('shard_1', $decorated->resolveShardIdFromId(5, CacheTestEntity::class));
+        $this->assertSame('shard_1', $decorated->resolveShardIdFromId(5, CacheTestEntity::class));
+        $this->assertSame('shard_2', $decorated->resolveShardIdFromId(6, CacheTestEntity::class));
+        $this->assertSame('shard_1', $decorated->resolveShardIdFromId(5, CacheTestEntity::class));
+
+        $this->assertSame(2, $strategy->callCount, 'wrapped resolver must be invoked exactly twice: once per distinct id (5, 6)');
+    }
+
+    public function testResolveShardIdFromCriteriaCachesByDiscriminator(): void
+    {
+        $strategy = new CacheTestStrategy();
+        $inner = new ShardResolver(['hash' => $strategy]);
+        $cache = new ArrayAdapter();
+        $decorated = new CachedShardResolver($inner, $cache);
+
+        $criteriaA = ['userId' => 5];
+        $criteriaB = ['userId' => 6];
+
+        $this->assertSame('shard_1', $decorated->resolveShardIdFromCriteria($criteriaA, CacheTestEntity::class));
+        $this->assertSame('shard_1', $decorated->resolveShardIdFromCriteria($criteriaA, CacheTestEntity::class));
+        $this->assertSame('shard_2', $decorated->resolveShardIdFromCriteria($criteriaB, CacheTestEntity::class));
+        $this->assertSame('shard_1', $decorated->resolveShardIdFromCriteria($criteriaA, CacheTestEntity::class));
+
+        $this->assertSame(2, $strategy->callCount, 'wrapped resolver must be invoked exactly twice: once per distinct criteria array');
+    }
+
+    public function testAllGeneratedKeysArePsr6Safe(): void
+    {
+        $strategy = new CacheTestStrategy();
+        $inner = new ShardResolver(['hash' => $strategy]);
+        $cache = new ArrayAdapter();
+        $decorated = new CachedShardResolver($inner, $cache);
+
+        $decorated->resolveShardId(new CacheTestEntity(5));
+        $decorated->resolveShardIdFromId(42, CacheTestEntity::class);
+        $decorated->resolveShardIdFromCriteria(['userId' => 5], CacheTestEntity::class);
+
+        $stored = array_keys($cache->getValues());
+
+        $this->assertCount(3, $stored);
+        foreach ($stored as $key) {
+            $this->assertSame($key, CacheItem::validateKey($key), 'cache key must satisfy PSR-6 reserved-character contract');
+        }
     }
 }
 

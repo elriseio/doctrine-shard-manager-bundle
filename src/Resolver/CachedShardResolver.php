@@ -25,7 +25,7 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  */
 class CachedShardResolver implements ShardResolverInterface
 {
-    private const string CACHE_KEY_PREFIX = 'shard_resolver::';
+    private const string CACHE_KEY_PREFIX = 'shard_resolver_';
 
     private readonly LoggerInterface $logger;
 
