@@ -2,20 +2,27 @@
 
 ## Purpose
 
-Wave 2 / ADR-0003. Console command that runs Doctrine Migrations against a single named
-shard in **additive** mode (no drop-and-recreate). Sibling of `shard:add`, which remains the
-destructive greenfield path. Together they cover the full schema-lifecycle of a shard:
-provisioning via `shard:add`, day-2 schema evolution via `shard:migrate`.
+Wave 2 / ADR-0003 + Wave 8 / ADR-0008. Console command that runs Doctrine Migrations
+against a single named shard (additive) or against every configured shard (with
+`--all`). Sibling of `shard:add`, which remains the destructive greenfield path.
+Together they cover the full schema-lifecycle of a shard: provisioning via
+`shard:add`, day-2 schema evolution via `shard:migrate`.
 
 ## Inputs / Outputs
 
 | Argument / Option | Required | Description |
 |---|---|---|
-| `shard-id` | yes | Shard id (e.g., `shard_3`). Must be resolvable via `ShardConnectionManagerInterface::getConnectionForShard`. |
+| `shard-id` | when not `--all` | Shard id (e.g., `shard_3`). Must be resolvable via `ShardConnectionManagerInterface::getConnectionForShard`. |
 | `--migration-set=<name>` | no | Apply up to a specific migration set. Defaults to all available. |
 | `--dry-run` | no | Print the planned migration plan and exit 0 without applying anything. |
+| `--all` | no | Apply migrations to every configured shard (DE-021 / Wave 8). |
+| `--workers=<N>` | no | Worker pool size for `--all`. Default: `min(8, count($shardIds))`. |
+| `--continue-on-error` | no | Continue past per-shard failures under `--all`. |
+| `--report=<dir>` | no | Write one JSON envelope per shard to this directory. |
 
 Exit codes: `Command::SUCCESS` (0) on success, `Command::FAILURE` (1) on error.
+Under `--all`, the exit code is the aggregate: any per-shard failure in
+non-`--continue-on-error` mode short-circuits the loop.
 
 ## Configuration
 
@@ -48,10 +55,12 @@ registers the command under the Symfony console application.
 
 ## Invariants
 
-- `I-CMD-MIG-1` — The command operates on a single shard. It never iterates over multiple shards.
+- `I-CMD-MIG-1` — Without `--all`, the command operates on a single shard and does not iterate.
 - `I-CMD-MIG-2` — `--dry-run` is read-only: it MUST NOT call `DependencyFactory::getMigrator()->migrate(...)`.
 - `I-CMD-MIG-3` — A missing or unknown shard id MUST exit non-zero with a one-line error message naming the missing shard id.
 - `I-CMD-MIG-4` — `shard:add` and `shard:migrate` co-exist (non-breaking); neither one aliases the other.
+- `I-CMD-MIG-5` — `--all` without `--continue-on-error` short-circuits on the first per-shard failure.
+- `I-CMD-MIG-6` — `--workers` is a soft cap on concurrency; the default `min(8, N)` matches the bounded-default pattern from ADR-0008.
 
 ## Failure Modes
 
@@ -77,3 +86,6 @@ registers the command under the Symfony console application.
 - `src/Command/ShardMigrateCommand.php`
 - `src/Command/ShardMigrationFactoryBuilder.php`
 - `tests/Command/ShardMigrateCommandTest.php`
+- `tests/Command/ShardMigrateCommandAllTest.php` (Wave 8)
+- `docs/adr/0003-shard-add-vs-shard-migrate.md` (Wave 2 decision)
+- `docs/adr/0008-multi-shard-operations.md` (Wave 8 decision)

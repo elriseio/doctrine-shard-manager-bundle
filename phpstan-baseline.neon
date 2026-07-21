@@ -171,6 +171,11 @@ parameters:
 			path: src/Command/AddShardCommand.php
 
 		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Command\\\\ShardMigrateCommand\\:\\:finaliseAllRun\\(\\) has parameter \\$reports with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Command/ShardMigrateCommand.php
+
+		-
 			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Command\\\\ShardMigrationFactoryBuilder\\:\\:__construct\\(\\) has parameter \\$migrationsPaths with no value type specified in iterable type array\\.$#"
 			count: 1
 			path: src/Command/ShardMigrationFactoryBuilder.php
@@ -194,6 +199,16 @@ parameters:
 			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Config\\\\ShardConfigFactory\\:\\:__construct\\(\\) has parameter \\$config with no value type specified in iterable type array\\.$#"
 			count: 1
 			path: src/Config/ShardConfigFactory.php
+
+		-
+			message: "#^Parameter \\#1 of callable callable\\(Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Context\\\\EntityManagerInterface, array\\<int, object\\>, bool\\)\\: mixed expects Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Context\\\\EntityManagerInterface, Doctrine\\\\ORM\\\\EntityManagerInterface given\\.$#"
+			count: 2
+			path: src/Context/ShardContext.php
+
+		-
+			message: "#^Parameter \\$callback of method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Context\\\\ShardContext\\:\\:withEntities\\(\\) has invalid type Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Context\\\\EntityManagerInterface\\.$#"
+			count: 1
+			path: src/Context/ShardContext.php
 
 		-
 			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Contract\\\\ShardResolverInterface\\:\\:resolveShardIdFromCriteria\\(\\) has parameter \\$criteria with no value type specified in iterable type array\\.$#"
@@ -264,6 +279,46 @@ parameters:
 			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Event\\\\FanOutStartedEvent\\:\\:getLogContext\\(\\) return type has no value type specified in iterable type array\\.$#"
 			count: 1
 			path: src/Event/FanOutStartedEvent.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Event\\\\MigrationCompletedEvent\\:\\:getLogContext\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Event/MigrationCompletedEvent.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Event\\\\MigrationFailedEvent\\:\\:getLogContext\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Event/MigrationFailedEvent.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Event\\\\MigrationStartedEvent\\:\\:getLogContext\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Event/MigrationStartedEvent.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Event\\\\SagaCompletedEvent\\:\\:getLogContext\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Event/SagaCompletedEvent.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Event\\\\SagaFailedEvent\\:\\:getLogContext\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Event/SagaFailedEvent.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Event\\\\SagaRolledBackEvent\\:\\:getLogContext\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Event/SagaRolledBackEvent.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Event\\\\SagaShardCommittedEvent\\:\\:getLogContext\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Event/SagaShardCommittedEvent.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Event\\\\SagaStartedEvent\\:\\:getLogContext\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Event/SagaStartedEvent.php
 
 		-
 			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Event\\\\ShardResolvedEvent\\:\\:getLogContext\\(\\) return type has no value type specified in iterable type array\\.$#"
@@ -434,6 +489,11 @@ parameters:
 			message: "#^Part \\$this\\-\\>config \\(Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Config\\\\Dto\\\\UuidShardConfig\\) of encapsed string cannot be cast to string\\.$#"
 			count: 1
 			path: src/Strategy/UuidShardStrategy.php
+
+		-
+			message: "#^Parameter \\#2 \\$callback of method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Context\\\\ShardContext\\:\\:withEntities\\(\\) expects callable\\(Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Context\\\\EntityManagerInterface, array\\<int, object\\>, bool\\)\\: mixed, Closure\\(Doctrine\\\\ORM\\\\EntityManagerInterface, array, bool\\)\\: int\\<0, max\\> given\\.$#"
+			count: 2
+			path: tests/Context/ShardContextWithEntitiesTest.php
 
 		-
 			message: "#^Match expression does not handle remaining value\\: true$#"
