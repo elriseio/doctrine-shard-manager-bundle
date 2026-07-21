@@ -1,6 +1,9 @@
 # Doctrine Shard Manager Bundle for Symfony
 
 [![CI](https://github.com/elriseio/doctrine-shard-manager-bundle/actions/workflows/itests-smoke.yml/badge.svg)](https://github.com/elriseio/doctrine-shard-manager-bundle/actions/workflows/itests-smoke.yml)
+[![Latest Stable Version](https://img.shields.io/packagist/v/elrise/doctrine-shard-manager-bundle.svg)](https://packagist.org/packages/elrise/doctrine-shard-manager-bundle)
+[![Total Downloads](https://img.shields.io/packagist/dt/elrise/doctrine-shard-manager-bundle.svg)](https://packagist.org/packages/elrise/doctrine-shard-manager-bundle)
+[![License](https://img.shields.io/github/license/elriseio/doctrine-shard-manager-bundle.svg)](https://github.com/elriseio/doctrine-shard-manager-bundle/blob/master/LICENSE)
 
 **Doctrine Shard Manager Bundle** is a Symfony bundle for horizontal data sharding on top of Doctrine ORM and DBAL. The bundle provides transparent routing of `Connection` and `EntityManager` per shard, pluggable resolution strategies (`hash`, `range`, `uuidv7`), a PSR-6 cache layer, and a CLI for greenfield provisioning and additive migrations.
 
@@ -412,9 +415,9 @@ php itests/scenarios/<name>.php \
 
 Each scenario prints one JSON envelope line on `stdout` with `scenario`, `db_vendor`, `rows`, `chunk`, `duration_s`, `ops_per_sec`, `peak_rss_bytes`, and `errors`. The full envelope (including DB counters and latency percentiles) is produced by the `itests/bin/run-scenario.sh` wrapper; see `itests/README.md` for the CI smoke gate contract.
 
-### Latest results (2026-07-21, PHP 8.5.8 NTS, rows=200, chunk=50, warmup+reset)
+### Latest results (2026-07-22, PHP 8.5.8 NTS, rows=200, chunk=50, warmup+reset)
 
-All 12 scenarios pass on MySQL and MariaDB; 11 of 12 pass on PostgreSQL. `cross_shard_lookup` fails on PostgreSQL and is tracked under *Known issues*.
+All 12 scenarios pass on MySQL, MariaDB, and PostgreSQL.
 
 | Scenario | MySQL 8.4 | MariaDB 10.11 | PostgreSQL 16 |
 |---|---|---|---|
@@ -423,7 +426,7 @@ All 12 scenarios pass on MySQL and MariaDB; 11 of 12 pass on PostgreSQL. `cross_
 | `shard_resolution_uuid` | ✅ 1.977 s, 101 ops/s, 0 errors | ✅ 0.584 s, 342 ops/s, 0 errors | ✅ 0.749 s, 267 ops/s, 0 errors |
 | `shard_resolution_custom_strategy` | ✅ 1.993 s, 100 ops/s, 0 errors | ✅ 0.584 s, 342 ops/s, 0 errors | ✅ 0.659 s, 303 ops/s, 0 errors |
 | `bulk_write_per_shard` (rows=400) | ✅ 1.605 s, 249 ops/s, 0 errors | ✅ 0.139 s, 2881 ops/s, 0 errors | ✅ 0.480 s, 833 ops/s, 0 errors |
-| `cross_shard_lookup` | ✅ 200 rows, 0 errors (re-run clean) | ✅ 200 rows, 0 errors | ❌ exception at `cross_shard_lookup.php:60` (`Connection->insert`) |
+| `cross_shard_lookup` | ✅ 200 rows, 0 errors (re-run clean) | ✅ 200 rows, 0 errors | ✅ 200 rows, 0 errors (re-run clean) |
 
 ### Reading the table
 
@@ -433,7 +436,6 @@ All 12 scenarios pass on MySQL and MariaDB; 11 of 12 pass on PostgreSQL. `cross_
 
 ### Known issues
 
-- **`cross_shard_lookup` on PostgreSQL.** Fails reproducibly on PostgreSQL with an exception inside `$writeConn->insert(...)`. The MySQL run fails on the same line only when the scenario is executed immediately after `bulk_write_per_shard` (transient lock race); a clean re-run passes. Likely a missing `TRUNCATE … RESTART IDENTITY` ordering between scenarios on the PG side. Filed for follow-up.
 - **`itests/bin/run-scenario.sh` wrapper is unusable as-shipped.** The wrapper passes `--dsn "<value>"` (whitespace-separated) to the underlying PHP CLI, but `runner_base.php` declares `getopt('', ['dsn::', …])` which silently drops the value for long options with optional arguments on PHP 8.5. The wrapper prints `"scenario did not emit JSON"` (rc=2) and exits. Workaround: invoke the scenario script directly with `--dsn=<value>` (equals-sign form). Fix: either change `'dsn::'` to `'dsn:'` in `itests/runner/runner_base.php:52` or rework the wrapper to pass DSN via env.
 - **`pdo_mysql` / `pdo_pgsql` are not auto-enabled.** The runtime image ships the `.so` files in `/usr/lib/php/modules/` but `/etc/php/conf.d/` is empty in the default install. Set `PHP_INI_SCAN_DIR=~/.php-confd` with one `extension=<name>.so` line per file, or install the distro packages (`php-mysql`, `php-pgsql`).
 - **`composer bench` is unusable as-shipped.** `phpbench.json` does not declare `runner.path`, so `composer bench` aborts with *"You must either specify or configure a path"*. Pass `bench/` explicitly, or add `"runner.path": "bench"` to `phpbench.json`.
