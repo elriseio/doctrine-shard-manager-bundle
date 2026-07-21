@@ -38,4 +38,11 @@ echo "applying postgres.sql ..."
 docker compose -f "$COMPOSE_FILE" exec -T postgres \
     psql -U itests -d itests -v ON_ERROR_STOP=1 -f - < "$PG_SQL"
 
+MARIADB_SQL="$(dirname "$0")/../migrations/mariadb.sql"
+if [ -f "$MARIADB_SQL" ]; then
+    echo "applying mariadb.sql ..."
+    docker compose -f "$COMPOSE_FILE" exec -T mariadb \
+        mariadb -uroot -pitests itests < "$MARIADB_SQL"
+fi
+
 echo "migrations applied"

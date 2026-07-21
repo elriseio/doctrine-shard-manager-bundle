@@ -79,6 +79,10 @@ case "$DB_VENDOR" in
     DSN="${DB_DSN:-mysql://${DB_USER:-root}:${DB_PASSWORD:-itests}@${DB_HOST:-127.0.0.1}:${DB_PORT:-33061}/${DB_NAME:-itests}}"
     HEALTH_CMD=(bash -c 'exec 3<>/dev/tcp/${DB_HOST:-127.0.0.1}/${DB_PORT:-33061}')
     ;;
+  mariadb)
+    DSN="${DB_DSN:-mariadb://${DB_USER:-root}:${DB_PASSWORD:-itests}@${DB_HOST:-127.0.0.1}:${DB_PORT:-33062}/${DB_NAME:-itests}}"
+    HEALTH_CMD=(bash -c 'exec 3<>/dev/tcp/${DB_HOST:-127.0.0.1}/${DB_PORT:-33062}')
+    ;;
   pg|postgres|postgresql)
     DSN="${DB_DSN:-pgsql://${DB_USER:-postgres}:${DB_PASSWORD:-itests}@${DB_HOST:-127.0.0.1}:${DB_PORT:-54321}/${DB_NAME:-itests}}"
     HEALTH_CMD=(bash -c 'exec 3<>/dev/tcp/${DB_HOST:-127.0.0.1}/${DB_PORT:-54321}')
@@ -89,6 +93,7 @@ esac
 # Health probe — best effort; emit warning but proceed so the scenario
 # itself surfaces the failure with a clear error.
 if ! (bash -c "exec 3<>/dev/tcp/${DB_HOST:-127.0.0.1}/${DB_PORT:-33061}" 2>/dev/null \
+  || bash -c "exec 3<>/dev/tcp/${DB_HOST:-127.0.0.1}/${DB_PORT:-33062}" 2>/dev/null \
   || bash -c "exec 3<>/dev/tcp/${DB_HOST:-127.0.0.1}/${DB_PORT:-54321}" 2>/dev/null); then
   echo "WARN: DB port not reachable for vendor=$DB_VENDOR" >&2
 fi

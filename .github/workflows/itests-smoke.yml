@@ -68,11 +68,26 @@ jobs:
           --health-timeout 5s
           --health-retries 10
 
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: itests
+          MARIADB_DATABASE: itests
+        ports:
+          - 33062:3306
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
     env:
       DB_VENDOR_MYSQL: mysql
+      DB_VENDOR_MARIADB: mariadb
       DB_VENDOR_PG: pg
       DB_HOST: 127.0.0.1
       DB_PORT_MYSQL: 33061
+      DB_PORT_MARIADB: 33062
       DB_PORT_PG: 54321
       DB_USER: root
       DB_USER_PG: postgres
@@ -105,10 +120,10 @@ jobs:
           bash itests/bin/migrate-up.sh
           bash itests/bin/seed.sh
 
-      - name: Run all 6 scenarios x 2 vendors (1k rows, 1 worker, --warmup)
+      - name: Run all 6 scenarios x 3 vendors (1k rows, 1 worker, --warmup)
         run: |
           mkdir -p itests/reports
-          for vendor in mysql pg; do
+          for vendor in mysql mariadb pg; do
             for scenario in shard_resolution_hash shard_resolution_range shard_resolution_uuid shard_resolution_custom_strategy bulk_write_per_shard cross_shard_lookup; do
               bash itests/bin/run-scenario.sh \
                 --scenario "${scenario}" \

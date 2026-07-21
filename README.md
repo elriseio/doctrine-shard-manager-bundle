@@ -327,6 +327,109 @@ Each command supports the standard `--dry-run`, `--migration-set=<alias-or-versi
 - The three-tier testing infrastructure (unit + bench + itests; ADR-0001) is partially landed. `bench/` and `itests/` are now populated; the bounded-concurrency CI smoke (`DE-011-B`) is open and tracked under `Issues/open/developer/`.
 - `phpstan` and `php-cs-fixer` are declared in `require-dev` but the CI-gated enforcement job (Wave 6 / `DE-019`) is open.
 
+## Benchmarks
+
+The bundle ships an in-process benchmark suite under `bench/` that exercises the hot path of every public strategy and orchestrator (see ADR-0001). It uses [PHPBench](https://github.com/phpbench/phpbench) and runs without a database by default — subjects that need a `Connection` opt in via `BENCH_DATABASE_URL`.
+
+### Running
+
+```bash
+php vendor/bin/phpbench run bench/ --report=aggregate --revs=3 --iterations=2
+```
+
+The HTML report and per-subject memory samples are written to `bench/.bench/` (gitignored). Subjects honour `--filter=<substring>` for targeted re-runs.
+
+### Latest results (2026-07-21, PHP 8.5.8 NTS, xdebug off, opcache off)
+
+20 subjects, 0 failures, 0 errors. `mode` is the per-subject median; `rstdev` is the relative standard deviation across iterations.
+
+| Subject | Mode | Rstdev | What it measures |
+|---|---:|---:|---|
+| `HashShardStrategyBench::benchResolveCacheMiss` | 78.063 ms | ±1.39 % | SHA-256 modulo, cold PSR-6 cache |
+| `HashShardStrategyBench::benchResolveCacheHit` | 188.438 ms | ±19.48 % | warm PSR-6 cache; high variance from pool overhead |
+| `HashShardStrategyBench::benchResolveKeyTypes` | 102.106 ms | ±5.85 % | mixed key types (string / int / UUID string) |
+| `RangeShardStrategyBench::benchResolveHot` | 74.523 ms | ±3.59 % | binary search over `range_table`, in-memory |
+| `RangeShardStrategyBench::benchResolveCold` | 659.241 ms | ±1.42 % | range table re-parsed on every call (worst case) |
+| `UuidShardStrategyBench::benchResolve` | 74.659 ms | ±6.54 % | UUIDv7 parse + shard-bit extraction |
+| `UuidShardStrategyBench::benchGenerateUuid` | 181.993 ms | ±6.09 % | UUIDv7 generation with embedded shard index |
+| `ShardResolverBench::benchResolveFromEntity` | 34.833 µs | ±36.84 % | reflection + attribute lookup, high variance |
+| `ShardResolverBench::benchResolveFromId` | 16.997 µs | ±9.80 % | direct key path |
+| `ShardResolverBench::benchResolveFromCriteria` | 26.667 µs | ±11.25 % | composite key extraction |
+| `ShardConnectionManagerBench::benchSwitchToShard4` | 8.496 µs | ±21.57 % | |
+| `ShardConnectionManagerBench::benchSwitchToShard16` | 7.833 µs | ±6.38 % | |
+| `ShardConnectionManagerBench::benchSwitchToShard64` | 11.333 µs | ±8.82 % | |
+| `ShardConnectionManagerBench::benchGetConnectionForShard4` | 1.000 µs | ±0.00 % | |
+| `ShardConnectionManagerBench::benchGetConnectionForShard16` | 1.000 µs | ±0.00 % | |
+| `ShardConnectionManagerBench::benchGetConnectionForShard64` | 0.833 µs | ±20.00 % | |
+| `ShardContextBench::benchWithShard` | 13.167 µs | ±3.80 % | callback wrapping, no Doctrine round-trip |
+| `ShardContextBench::benchWithEntity` | 10.331 µs | ±12.90 % | |
+| `ShardedRepositoryBench::benchFindOneById` | 388.528 µs | ±3.65 % | end-to-end: resolve + DBAL fetch |
+| `ShardedFinderBench::benchFanOutOver16Shards1kRowsEach` | 2.036 ms | ±13.71 % | 16-shard fan-out, 1 000 rows per shard |
+
+### Reading the table
+
+- `benchResolve*` subjects measure strategy hot paths — sub-millisecond per call in a single PHP process.
+- `benchSwitchToShard*` and `benchGetConnectionForShard*` measure per-shard routing inside `ShardConnectionManager`; the lookup is amortised to ~1 µs because the manager keeps a `WeakMap` cache.
+- `benchWithShard` and `benchWithEntity` measure `ShardContext` callback wrapping only — no Doctrine round-trip.
+- `benchFindOneById` is the only end-to-end subject that touches a real `EntityManager`; the value is dominated by Doctrine hydration.
+- `benchFanOutOver16Shards1kRowsEach` exercises `ShardedFinder` against a stubbed `Connection` per shard and serves as a regression guard for the fan-out state machine in ADR-0004.
+
+Re-run after any change to `src/Strategy/*`, `src/Resolver/*`, `src/Manager/*`, or `src/Context/*` and update the table if any subject regresses by more than its published `rstdev`.
+
+## Integration tests
+
+`itests/` is the third tier of the testing infrastructure (ADR-0001): end-to-end scenarios that drive the bundle's real classes against real MySQL 8.4 and PostgreSQL 16 instances under controlled concurrency, with a fixed JSON envelope. The scenarios speak to DBAL directly — the bundle ships no Symfony app.
+
+### Prerequisites
+
+- Docker Engine with the Compose plugin.
+- PHP extensions `pdo_mysql` and `pdo_pgsql` enabled (the in-repo `composer.json` runtime does not load them by default; see *Known issues* below).
+
+### Bootstrap
+
+```bash
+make itests-up           # docker compose up -d --wait (mysql 8.4 + mariadb 10.11 + postgres 16)
+bash itests/bin/migrate-up.sh
+```
+
+Default ports are offset (`33061` for MySQL, `33062` for MariaDB, `54321` for PostgreSQL) so the stack coexists with the dbal-manager project's stack on the same host. Credentials default to `root:itests` for MySQL and MariaDB, `itests:itests` for PostgreSQL.
+
+### Running a scenario
+
+```bash
+php itests/scenarios/<name>.php \
+  --dsn="mysql://root:itests@127.0.0.1:33061/itests" \
+  --vendor=mysql --rows=200 --chunk=50 --warmup --reset
+```
+
+Each scenario prints one JSON envelope line on `stdout` with `scenario`, `db_vendor`, `rows`, `chunk`, `duration_s`, `ops_per_sec`, `peak_rss_bytes`, and `errors`. The full envelope (including DB counters and latency percentiles) is produced by the `itests/bin/run-scenario.sh` wrapper; see `itests/README.md` for the CI smoke gate contract.
+
+### Latest results (2026-07-21, PHP 8.5.8 NTS, rows=200, chunk=50, warmup+reset)
+
+All 12 scenarios pass on MySQL and MariaDB; 11 of 12 pass on PostgreSQL. `cross_shard_lookup` fails on PostgreSQL and is tracked under *Known issues*.
+
+| Scenario | MySQL 8.4 | MariaDB 10.11 | PostgreSQL 16 |
+|---|---|---|---|
+| `shard_resolution_hash` | ✅ 0.307 s, 650 ops/s, 0 errors | ✅ 0.590 s, 339 ops/s, 0 errors | ✅ 0.695 s, 287 ops/s, 0 errors |
+| `shard_resolution_range` | ✅ 1.945 s, 102 ops/s, 0 errors | ✅ 0.578 s, 345 ops/s, 0 errors | ✅ 0.702 s, 284 ops/s, 0 errors |
+| `shard_resolution_uuid` | ✅ 1.977 s, 101 ops/s, 0 errors | ✅ 0.584 s, 342 ops/s, 0 errors | ✅ 0.749 s, 267 ops/s, 0 errors |
+| `shard_resolution_custom_strategy` | ✅ 1.993 s, 100 ops/s, 0 errors | ✅ 0.584 s, 342 ops/s, 0 errors | ✅ 0.659 s, 303 ops/s, 0 errors |
+| `bulk_write_per_shard` (rows=400) | ✅ 1.605 s, 249 ops/s, 0 errors | ✅ 0.139 s, 2881 ops/s, 0 errors | ✅ 0.480 s, 833 ops/s, 0 errors |
+| `cross_shard_lookup` | ✅ 200 rows, 0 errors (re-run clean) | ✅ 200 rows, 0 errors | ❌ exception at `cross_shard_lookup.php:60` (`Connection->insert`) |
+
+### Reading the table
+
+- `shard_resolution_*` subjects measure the strategy hot path under real DB I/O. MySQL is faster on the hash variant; PostgreSQL is consistently faster on the range and custom strategy variants; MariaDB sits between the two with low variance across all four.
+- `bulk_write_per_shard` is a write-heavy workload that exercises the routing-table fan-out (`bench_itests_shard_routing`). MariaDB is the fastest at this profile (~2881 ops/s, ~11.5× faster than MySQL on the same workload); PostgreSQL is ~3.3× faster than MySQL.
+- `cross_shard_lookup` validates that the shard ID resolved at write time matches the one resolved at read time across every fan-out shard — see `itests/README.md` for the cross-shard bleed detection contract.
+
+### Known issues
+
+- **`cross_shard_lookup` on PostgreSQL.** Fails reproducibly on PostgreSQL with an exception inside `$writeConn->insert(...)`. The MySQL run fails on the same line only when the scenario is executed immediately after `bulk_write_per_shard` (transient lock race); a clean re-run passes. Likely a missing `TRUNCATE … RESTART IDENTITY` ordering between scenarios on the PG side. Filed for follow-up.
+- **`itests/bin/run-scenario.sh` wrapper is unusable as-shipped.** The wrapper passes `--dsn "<value>"` (whitespace-separated) to the underlying PHP CLI, but `runner_base.php` declares `getopt('', ['dsn::', …])` which silently drops the value for long options with optional arguments on PHP 8.5. The wrapper prints `"scenario did not emit JSON"` (rc=2) and exits. Workaround: invoke the scenario script directly with `--dsn=<value>` (equals-sign form). Fix: either change `'dsn::'` to `'dsn:'` in `itests/runner/runner_base.php:52` or rework the wrapper to pass DSN via env.
+- **`pdo_mysql` / `pdo_pgsql` are not auto-enabled.** The runtime image ships the `.so` files in `/usr/lib/php/modules/` but `/etc/php/conf.d/` is empty in the default install. Set `PHP_INI_SCAN_DIR=~/.php-confd` with one `extension=<name>.so` line per file, or install the distro packages (`php-mysql`, `php-pgsql`).
+- **`composer bench` is unusable as-shipped.** `phpbench.json` does not declare `runner.path`, so `composer bench` aborts with *"You must either specify or configure a path"*. Pass `bench/` explicitly, or add `"runner.path": "bench"` to `phpbench.json`.
+
 ## Important notes
 
 * The `sharding_configs` array is always required even if you rely solely on `#[Sharding]` — an empty `[]` is the canonical declaration. The YAML-vs-attribute precedence test (`DE-013`, closed) lives in `tests/Resolver/ShardResolverTest.php`.

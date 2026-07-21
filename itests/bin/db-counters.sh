@@ -78,6 +78,7 @@ pg_capture() {
 
 case "$DB_VENDOR" in
   mysql) mysql_capture ;;
+  mariadb) mysql_capture ;;
   pg|postgres|postgresql) pg_capture ;;
   *) echo "unknown DB_VENDOR: $DB_VENDOR" >&2; exit 2 ;;
 esac
