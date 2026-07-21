@@ -76,11 +76,11 @@ jobs:
           bash itests/bin/migrate-up.sh
           bash itests/bin/seed.sh
 
-      - name: Run all 5 scenarios x 2 vendors (1k rows, 1 worker, --warmup)
+      - name: Run all 6 scenarios x 2 vendors (1k rows, 1 worker, --warmup)
         run: |
           mkdir -p itests/reports
           for vendor in mysql pg; do
-            for scenario in shard_resolution_hash shard_resolution_range shard_resolution_uuid bulk_write_per_shard cross_shard_lookup; do
+            for scenario in shard_resolution_hash shard_resolution_range shard_resolution_uuid shard_resolution_custom_strategy bulk_write_per_shard cross_shard_lookup; do
               bash itests/bin/run-scenario.sh \
                 --scenario "${scenario}" \
                 --vendor "${vendor}" \

@@ -51,7 +51,7 @@ The two layers are complementary: `bench/` measures the in-process cost of a str
 | `bin/` | AR-012, AR-013, AR-014, AR-016 | Operator-local Compose wrappers and CLI drivers: `itests-up.sh`, `itests-down.sh`, `itests-status.sh`, `itests-ps.sh`, `migrate-up.sh`, `seed.sh`, `run-scenario.sh`, `db-counters.sh`. |
 | `migrations/` | AR-013 | Per-DDL SQL files for MySQL 8.4 and PostgreSQL 16 (parallel shape). Tables are `bench_itests_*` to avoid collision with other workloads on the same DB. |
 | `fixtures/` | AR-014 | DTO factory (`factory.php`) providing deterministic `userRow`, `orderRow`, `eventRow` generators keyed to the bundle's strategies. |
-| `scenarios/` | AR-015 | CLI scenarios; one JSON line on stdout each. Initial set: `shard_resolution_hash`, `shard_resolution_range`, `shard_resolution_uuid`, `bulk_write_per_shard`, `cross_shard_lookup`. |
+| `scenarios/` | AR-015 | CLI scenarios; one JSON line on stdout each. Initial set: `shard_resolution_hash`, `shard_resolution_range`, `shard_resolution_uuid`, `shard_resolution_custom_strategy`, `bulk_write_per_shard`, `cross_shard_lookup`. |
 | `runner/` | AR-016 | Metrics collector (`metrics.php`, fixed JSON envelope) + parallel runner (`parallel.php`, bounded worker pool via `proc_open`). |
 | `reports/` | AR-016 | Per-run JSON artefacts emitted by the runner; gitignored (operator-local). |
 

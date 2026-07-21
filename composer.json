@@ -24,7 +24,8 @@
     "autoload-dev": {
         "psr-4": {
             "Elrise\\Bundle\\DoctrineShardManager\\Tests\\": "tests/",
-            "Elrise\\Bundle\\DoctrineShardManager\\Bench\\": "bench/"
+            "Elrise\\Bundle\\DoctrineShardManager\\Bench\\": "bench/",
+            "Elrise\\Bundle\\DoctrineShardManager\\Itests\\Fixtures\\Strategies\\": "itests/fixtures/strategies/"
         }
     },
     "require-dev": {
