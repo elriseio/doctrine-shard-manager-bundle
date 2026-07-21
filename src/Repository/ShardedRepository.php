@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Elrise\Bundle\DoctrineShardManager\Repository;
 
-use Doctrine\DBAL\LockMode;
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardContextInterface;
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardedRepositoryInterface;
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardResolverInterface;
@@ -18,7 +17,7 @@ readonly class ShardedRepository implements ShardedRepositoryInterface
     }
 
     #[\Override]
-    public function findOneById(mixed $id, string $entityClass, LockMode|int|null $lockMode = null, ?int $lockVersion = null): ?object
+    public function findOneById(mixed $id, string $entityClass, ?int $lockMode = null, ?int $lockVersion = null): ?object
     {
         $shardId = $this->resolver->resolveShardIdFromId($id, $entityClass);
 
