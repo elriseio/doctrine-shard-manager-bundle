@@ -46,12 +46,12 @@ readonly class ShardedRepository implements ShardedRepositoryInterface
         });
     }
 
-
     #[\Override]
     public function persistToShard(object $entity): object
     {
         return $this->context->withEntity($entity, function ($em) use ($entity) {
             $em->persist($entity);
+
             return $entity;
         });
     }
@@ -59,7 +59,7 @@ readonly class ShardedRepository implements ShardedRepositoryInterface
     #[\Override]
     public function removeFromShard(object $entity): void
     {
-        $this->context->withEntity($entity, fn($em) => $em->remove($entity));
+        $this->context->withEntity($entity, fn ($em) => $em->remove($entity));
     }
 
     #[\Override]
@@ -67,6 +67,7 @@ readonly class ShardedRepository implements ShardedRepositoryInterface
     {
         return $this->context->withEntity($entity, function ($em) use ($entity) {
             $em->flush();
+
             return $entity;
         });
     }

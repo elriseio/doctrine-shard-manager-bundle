@@ -31,7 +31,7 @@ final class HashShardStrategyIntegrationTest extends TestCase
         $counts = array_fill(0, 16, 0);
 
         for ($index = 0; $index < 16000; ++$index) {
-            $shardId = $strategy->resolveShardId('integration-key-' . $index);
+            $shardId = $strategy->resolveShardId('integration-key-'.$index);
             ++$counts[(int) substr((string) $shardId, 6)];
         }
 

@@ -59,7 +59,7 @@ class CachedShardResolver implements ShardResolverInterface
 
     private function cacheKeyForEntity(object $entity): string
     {
-        return self::CACHE_KEY_PREFIX . sha1('entity::' . get_class($entity));
+        return self::CACHE_KEY_PREFIX.sha1('entity::'.get_class($entity));
     }
 
     /**
@@ -68,6 +68,6 @@ class CachedShardResolver implements ShardResolverInterface
     private function cacheKeyForEntityClass(string $entityClass, string $variant, mixed $discriminator): string
     {
         return self::CACHE_KEY_PREFIX
-            . sha1($entityClass . '::' . $variant . '::' . @serialize($discriminator));
+            .sha1($entityClass.'::'.$variant.'::'.@serialize($discriminator));
     }
 }

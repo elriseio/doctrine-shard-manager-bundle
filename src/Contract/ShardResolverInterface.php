@@ -29,5 +29,4 @@ interface ShardResolverInterface
      * Resolve shard ID using array of criteria and entity class.
      */
     public function resolveShardIdFromCriteria(array $criteria, string $entityClass): string;
-
 }

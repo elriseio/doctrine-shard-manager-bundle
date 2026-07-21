@@ -33,8 +33,8 @@ declare(strict_types=1);
 
 namespace Elrise\Bundle\DoctrineShardManager\Itests\Scenarios;
 
-use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\DriverManager;
 
 final class Runner
 {
@@ -55,7 +55,7 @@ final class Runner
         $this->reset = isset($opts['reset']);
         $this->warmup = isset($opts['warmup']);
         $vendorOpt = (string) ($opts['vendor'] ?? '');
-        if ($vendorOpt === 'pg' || $vendorOpt === 'pgsql' || $vendorOpt === 'postgres' || str_starts_with($this->dsn, 'pgsql:')) {
+        if ('pg' === $vendorOpt || 'pgsql' === $vendorOpt || 'postgres' === $vendorOpt || str_starts_with($this->dsn, 'pgsql:')) {
             $this->dbVendor = 'pg';
         }
     }
@@ -106,7 +106,7 @@ final class Runner
 
     public function emitBoundary(): void
     {
-        fwrite(STDERR, '##CHUNK_BOUNDARY## ' . hrtime(true) . "\n");
+        fwrite(STDERR, '##CHUNK_BOUNDARY## '.hrtime(true)."\n");
     }
 
     public function emitError(string $phase, \Throwable $e): never
@@ -116,7 +116,7 @@ final class Runner
             'db_vendor' => $this->dbVendor,
             'phase' => $phase,
             'error' => $e->getMessage(),
-        ], JSON_THROW_ON_ERROR) . "\n";
+        ], JSON_THROW_ON_ERROR)."\n";
 
         exit(1);
     }
@@ -126,13 +126,13 @@ final class Runner
      */
     public function run(callable $perChunk): void
     {
-        if ($this->dsn === '') {
-            fwrite(STDERR, '--dsn is required' . "\n");
+        if ('' === $this->dsn) {
+            fwrite(STDERR, '--dsn is required'."\n");
             exit(2);
         }
 
         if ($this->rows <= 0) {
-            fwrite(STDERR, '--rows must be > 0' . "\n");
+            fwrite(STDERR, '--rows must be > 0'."\n");
             exit(2);
         }
 
@@ -164,11 +164,11 @@ final class Runner
             try {
                 $perChunk($conn, $offset, $batch, $chunkIndex);
             } catch (\Throwable $e) {
-                $this->emitError('chunk_' . $chunkIndex, $e);
+                $this->emitError('chunk_'.$chunkIndex, $e);
             }
 
             $offset += $batch;
-            $chunkIndex++;
+            ++$chunkIndex;
             $peakRss = max($peakRss, memory_get_peak_usage(true));
             $this->emitBoundary();
         }
@@ -185,7 +185,7 @@ final class Runner
             'ops_per_sec' => $opsPerSec,
             'peak_rss_bytes' => $peakRss,
             'errors' => 0,
-        ], JSON_THROW_ON_ERROR) . "\n";
+        ], JSON_THROW_ON_ERROR)."\n";
 
         exit(0);
     }

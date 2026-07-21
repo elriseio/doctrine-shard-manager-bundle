@@ -212,7 +212,6 @@ class ShardResolverTest extends TestCase
 
         $resolver->resolveShardIdFromCriteria(['wrongKey' => 1], User::class);
     }
-
 }
 
 #[Sharding(strategy: 'hash', key: ['clientId', 'userId'], shardCount: 10)]

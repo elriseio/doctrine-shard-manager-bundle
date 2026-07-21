@@ -6,8 +6,6 @@ namespace Elrise\Bundle\DoctrineShardManager\Resolver;
 
 use Elrise\Bundle\DoctrineShardManager\Attribute\Sharding;
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardResolverInterface;
-use ReflectionClass;
-use RuntimeException;
 
 final readonly class ShardResolver implements ShardResolverInterface
 {
@@ -47,7 +45,7 @@ final readonly class ShardResolver implements ShardResolverInterface
 
         $value = is_array($key)
             ? $this->buildCompositeCriteria($criteria, $key, $entityClass)
-            : ($criteria[$key] ?? throw new RuntimeException("Missing key '$key' in criteria"));
+            : ($criteria[$key] ?? throw new \RuntimeException("Missing key '$key' in criteria"));
 
         return $strategy->resolveShardId($value, $this->buildOptions($conf));
     }
@@ -60,7 +58,7 @@ final readonly class ShardResolver implements ShardResolverInterface
         $subset = [];
         foreach ($requiredKeys as $requiredKey) {
             if (!array_key_exists($requiredKey, $criteria)) {
-                throw new RuntimeException("Missing key '$requiredKey' in criteria for $entityClass");
+                throw new \RuntimeException("Missing key '$requiredKey' in criteria for $entityClass");
             }
             $subset[$requiredKey] = $criteria[$requiredKey];
         }
@@ -72,7 +70,7 @@ final readonly class ShardResolver implements ShardResolverInterface
     {
         if (is_array($key)) {
             return array_map(
-                fn(string $k) => $this->extractSingleKey($entity, $k),
+                fn (string $k) => $this->extractSingleKey($entity, $k),
                 array_combine($key, $key),
             );
         }
@@ -82,7 +80,7 @@ final readonly class ShardResolver implements ShardResolverInterface
 
     private function extractSingleKey(object $entity, string $key): mixed
     {
-        $getter = 'get' . ucfirst($key);
+        $getter = 'get'.ucfirst($key);
 
         if (method_exists($entity, $getter)) {
             return $entity->$getter();
@@ -92,7 +90,7 @@ final readonly class ShardResolver implements ShardResolverInterface
             return $entity->$key;
         }
 
-        throw new RuntimeException("Cannot extract sharding key '$key' from " . get_class($entity));
+        throw new \RuntimeException("Cannot extract sharding key '$key' from ".get_class($entity));
     }
 
     private function getShardingConfig(string $entityClass): array
@@ -101,11 +99,11 @@ final readonly class ShardResolver implements ShardResolverInterface
             return $this->shardingConfigs[$entityClass];
         }
 
-        $reflection = new ReflectionClass($entityClass);
+        $reflection = new \ReflectionClass($entityClass);
         $attributes = $reflection->getAttributes(Sharding::class);
 
         if (!$attributes) {
-            throw new RuntimeException("No sharding config or attribute found for $entityClass");
+            throw new \RuntimeException("No sharding config or attribute found for $entityClass");
         }
 
         /** @var Sharding $attr */
@@ -122,7 +120,7 @@ final readonly class ShardResolver implements ShardResolverInterface
     private function getStrategy(string $strategyName): object
     {
         return $this->strategies[$strategyName]
-            ?? throw new RuntimeException("Unknown sharding strategy: $strategyName");
+            ?? throw new \RuntimeException("Unknown sharding strategy: $strategyName");
     }
 
     private function buildOptions(array $conf): array

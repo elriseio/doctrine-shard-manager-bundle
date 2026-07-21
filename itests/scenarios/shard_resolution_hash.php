@@ -17,9 +17,9 @@ namespace Elrise\Bundle\DoctrineShardManager\Itests\Scenarios;
 use Elrise\Bundle\DoctrineShardManager\Config\Dto\HashShardConfig;
 use Elrise\Bundle\DoctrineShardManager\Strategy\HashShardStrategy;
 
-require_once __DIR__ . '/../fixtures/factory.php';
-require_once __DIR__ . '/../runner/runner_base.php';
-require __DIR__ . '/../../vendor/autoload.php';
+require_once __DIR__.'/../fixtures/factory.php';
+require_once __DIR__.'/../runner/runner_base.php';
+require __DIR__.'/../../vendor/autoload.php';
 
 $runner = new Runner($argv);
 $runner->setScenarioName('shard_resolution_hash');
@@ -32,7 +32,7 @@ $strategy = new HashShardStrategy(new HashShardConfig(
 ));
 $totalShards = $strategy->getTotalShards();
 
-$runner->run(static function ($conn, int $offset, int $batch) use ($strategy, $totalShards): void {
+$runner->run(static function ($conn, int $offset, int $batch) use ($strategy): void {
     $conn->beginTransaction();
     try {
         for ($i = 0; $i < $batch; ++$i) {

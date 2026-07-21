@@ -130,7 +130,7 @@ class PrecedenceHashStrategy implements ShardStrategyInterface
 
     public function resolveShardId(mixed $key, array $options = []): string
     {
-        $this->callCount++;
+        ++$this->callCount;
         $this->calledWith[] = [$key, $options];
 
         $count = $options['shardCount'] ?? 1;
@@ -161,7 +161,7 @@ class PrecedenceRangeStrategy implements ShardStrategyInterface
 
     public function resolveShardId(mixed $key, array $options = []): string
     {
-        $this->callCount++;
+        ++$this->callCount;
 
         return 'range_'.(int) $key;
     }

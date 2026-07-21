@@ -67,7 +67,7 @@ final class Factory
 }
 
 if (PHP_SAPI === 'cli' && isset($argv[1]) && in_array($argv[1], ['users', 'orders', 'events'], true)) {
-    fwrite(STDERR, "##CHUNK_BOUNDARY## " . hrtime(true) . "\n");
+    fwrite(STDERR, '##CHUNK_BOUNDARY## '.hrtime(true)."\n");
 
     $table = $argv[1];
     $count = isset($argv[2]) ? max(0, (int) $argv[2]) : 1;
@@ -81,20 +81,20 @@ if (PHP_SAPI === 'cli' && isset($argv[1]) && in_array($argv[1], ['users', 'order
             break;
 
         case 'orders':
-            $baseUserId = $seed !== null ? (int) $seed : 1;
+            $baseUserId = null !== $seed ? (int) $seed : 1;
             for ($i = 0; $i < $count; ++$i) {
                 echo json_encode(Factory::orderRow($baseUserId + $i, $i), JSON_THROW_ON_ERROR), "\n";
             }
             break;
 
         case 'events':
-            $baseOrderId = $seed !== null ? (int) $seed : 1;
+            $baseOrderId = null !== $seed ? (int) $seed : 1;
             for ($i = 0; $i < $count; ++$i) {
                 echo json_encode(Factory::eventRow($baseOrderId + $i, $i), JSON_THROW_ON_ERROR), "\n";
             }
             break;
     }
 
-    fwrite(STDERR, "##CHUNK_BOUNDARY## " . hrtime(true) . "\n");
+    fwrite(STDERR, '##CHUNK_BOUNDARY## '.hrtime(true)."\n");
     exit(0);
 }

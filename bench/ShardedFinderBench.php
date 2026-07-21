@@ -52,18 +52,14 @@ final class ShardedFinderBench
     {
         $count = 0;
         foreach ($this->finder->find(
-            static fn(Connection $conn) => $conn->iterateAssociative('SELECT 1'),
+            static fn (Connection $conn) => $conn->iterateAssociative('SELECT 1'),
             $this->shardIds,
         ) as $row) {
             ++$count;
         }
 
         if ($count !== 16 * 1000) {
-            throw new \RuntimeException(sprintf(
-                'expected %d rows, got %d',
-                16 * 1000,
-                $count,
-            ));
+            throw new \RuntimeException(sprintf('expected %d rows, got %d', 16 * 1000, $count));
         }
     }
 

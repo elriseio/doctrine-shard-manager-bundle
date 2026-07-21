@@ -16,7 +16,6 @@ use PhpBench\Attributes\BeforeMethods;
 use PhpBench\Attributes\Iterations;
 use PhpBench\Attributes\Revs;
 use PHPUnit\Framework\MockObject\Generator\Generator;
-use RuntimeException;
 
 #[BeforeMethods('setUp')]
 #[AfterMethods('tearDown')]
@@ -62,7 +61,7 @@ final class ShardContextBench
         $connectionManager = new class implements ShardConnectionManagerInterface {
             public function getConnectionForShard(string $shardId): \Doctrine\DBAL\Connection
             {
-                throw new RuntimeException('not used');
+                throw new \RuntimeException('not used');
             }
 
             public function switchToShard(string $shardId): void
@@ -71,7 +70,7 @@ final class ShardContextBench
 
             public function getCurrentConnection(): \Doctrine\DBAL\Connection
             {
-                throw new RuntimeException('not used');
+                throw new \RuntimeException('not used');
             }
         };
 

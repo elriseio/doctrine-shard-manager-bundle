@@ -21,8 +21,8 @@ namespace Elrise\Bundle\DoctrineShardManager\Itests\Scenarios;
 
 use Elrise\Bundle\DoctrineShardManager\Itests\Fixtures\Strategies\TenantPrefixedStrategy;
 
-require_once __DIR__ . '/../runner/runner_base.php';
-require __DIR__ . '/../../vendor/autoload.php';
+require_once __DIR__.'/../runner/runner_base.php';
+require __DIR__.'/../../vendor/autoload.php';
 
 $runner = new Runner($argv);
 $runner->setScenarioName('shard_resolution_custom_strategy');
@@ -42,12 +42,7 @@ $runner->run(static function ($conn, int $offset, int $batch) use ($strategy, $t
             $expectedIndex = ($offset + $i + 1) % $totalShards;
 
             if ($shardIndex !== $expectedIndex) {
-                throw new \RuntimeException(sprintf(
-                    'tenant_%d: resolveShardIndex=%d, expected %d',
-                    $offset + $i + 1,
-                    $shardIndex,
-                    $expectedIndex,
-                ));
+                throw new \RuntimeException(sprintf('tenant_%d: resolveShardIndex=%d, expected %d', $offset + $i + 1, $shardIndex, $expectedIndex));
             }
 
             $conn->insert('bench_itests_shard_routing', [

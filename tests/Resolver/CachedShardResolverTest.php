@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Elrise\Bundle\DoctrineShardManager\Tests\Resolver;
 
 use Elrise\Bundle\DoctrineShardManager\Attribute\Sharding;
-use Elrise\Bundle\DoctrineShardManager\Contract\ShardResolverInterface;
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardStrategyInterface;
 use Elrise\Bundle\DoctrineShardManager\Resolver\CachedShardResolver;
 use Elrise\Bundle\DoctrineShardManager\Resolver\ShardResolver;
@@ -76,7 +75,7 @@ class CacheTestStrategy implements ShardStrategyInterface
 
     public function resolveShardId(mixed $key, array $options = []): string
     {
-        $this->callCount++;
+        ++$this->callCount;
 
         return 'shard_'.(((int) $key) % ($options['shardCount'] ?? 1));
     }

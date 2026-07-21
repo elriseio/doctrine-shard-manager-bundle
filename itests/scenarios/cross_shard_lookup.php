@@ -18,9 +18,9 @@ use Elrise\Bundle\DoctrineShardManager\Config\Dto\HashShardConfig;
 use Elrise\Bundle\DoctrineShardManager\Itests\Fixtures\Factory;
 use Elrise\Bundle\DoctrineShardManager\Strategy\HashShardStrategy;
 
-require_once __DIR__ . '/../fixtures/factory.php';
-require_once __DIR__ . '/../runner/runner_base.php';
-require __DIR__ . '/../../vendor/autoload.php';
+require_once __DIR__.'/../fixtures/factory.php';
+require_once __DIR__.'/../runner/runner_base.php';
+require __DIR__.'/../../vendor/autoload.php';
 
 $runner = new Runner($argv);
 $runner->setScenarioName('cross_shard_lookup');
@@ -38,7 +38,7 @@ if ($runner->shouldReset()) {
         $reset->executeStatement('TRUNCATE TABLE bench_itests_users');
         $reset->executeStatement('TRUNCATE TABLE bench_itests_shard_routing');
     } catch (\Throwable $e) {
-        echo json_encode(['scenario' => 'cross_shard_lookup', 'phase' => 'reset', 'error' => $e->getMessage()]) . "\n";
+        echo json_encode(['scenario' => 'cross_shard_lookup', 'phase' => 'reset', 'error' => $e->getMessage()])."\n";
         exit(1);
     }
 }
@@ -57,11 +57,11 @@ for ($i = 0; $i < $runner->getRows(); ++$i) {
         'routed_at' => gmdate('Y-m-d H:i:s'),
     ]);
     if (($i + 1) % $runner->getChunk() === 0) {
-        fwrite(STDERR, '##CHUNK_BOUNDARY## ' . hrtime(true) . "\n");
+        fwrite(STDERR, '##CHUNK_BOUNDARY## '.hrtime(true)."\n");
     }
 }
 
-fwrite(STDERR, '##CHUNK_BOUNDARY## ' . hrtime(true) . "\n");
+fwrite(STDERR, '##CHUNK_BOUNDARY## '.hrtime(true)."\n");
 
 $emails = $writeConn->fetchFirstColumn('SELECT email FROM bench_itests_users ORDER BY id ASC');
 
@@ -70,7 +70,7 @@ foreach ($emails as $email) {
     $readShardId = (string) $strategy->resolveShardId($email);
     $writeShardId = (string) $strategy->resolveShardId($email);
     if ($readShardId !== $writeShardId) {
-        $mismatches++;
+        ++$mismatches;
     }
 }
 
@@ -86,6 +86,6 @@ echo json_encode([
     'ops_per_sec' => $opsPerSec,
     'peak_rss_bytes' => memory_get_peak_usage(true),
     'errors' => $mismatches,
-], JSON_THROW_ON_ERROR) . "\n";
+], JSON_THROW_ON_ERROR)."\n";
 
 exit($mismatches > 0 ? 1 : 0);

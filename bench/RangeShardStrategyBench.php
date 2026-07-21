@@ -32,7 +32,7 @@ final class RangeShardStrategyBench
             $rangeTable[] = [
                 'min' => $index * 1000,
                 'max' => (($index + 1) * 1000) - 1,
-                'shard' => 'shard_' . $index,
+                'shard' => 'shard_'.$index,
             ];
         }
 

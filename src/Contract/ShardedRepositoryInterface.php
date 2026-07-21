@@ -23,8 +23,6 @@ interface ShardedRepositoryInterface
      * Persist the given entity to the appropriate shard.
      *
      * @param object $entity The entity to persist
-     *
-     * @return object
      */
     public function persistToShard(object $entity): object;
 
@@ -39,17 +37,16 @@ interface ShardedRepositoryInterface
      * Flush changes for the given entity's shard.
      *
      * @param object $entity The entity whose shard should be flushed
-     *
-     * @return object
      */
     public function flushShard(object $entity): object;
 
     /**
      * Find entities by criteria in the specified shard or all shards.
      *
-     * @param array $criteria Search criteria
-     * @param string $entityClass Entity FQCN
-     * @param string|null $shardId Optional shard ID to search in
+     * @param array       $criteria    Search criteria
+     * @param string      $entityClass Entity FQCN
+     * @param string|null $shardId     Optional shard ID to search in
+     *
      * @return array<object> List of found entities
      */
     public function findBy(array $criteria, string $entityClass, ?string $shardId = null): array;
@@ -57,9 +54,10 @@ interface ShardedRepositoryInterface
     /**
      * Find a single entity by criteria in the specified shard or all shards.
      *
-     * @param array $criteria Search criteria
-     * @param string $entityClass Entity FQCN
-     * @param string|null $shardId Optional shard ID to search in
+     * @param array       $criteria    Search criteria
+     * @param string      $entityClass Entity FQCN
+     * @param string|null $shardId     Optional shard ID to search in
+     *
      * @return object|null The found entity or null if not found
      */
     public function findOneBy(array $criteria, string $entityClass, ?string $shardId = null): ?object;

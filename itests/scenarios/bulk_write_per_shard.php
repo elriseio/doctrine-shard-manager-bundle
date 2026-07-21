@@ -21,9 +21,9 @@ use Elrise\Bundle\DoctrineShardManager\Config\Dto\HashShardConfig;
 use Elrise\Bundle\DoctrineShardManager\Itests\Fixtures\Factory;
 use Elrise\Bundle\DoctrineShardManager\Strategy\HashShardStrategy;
 
-require_once __DIR__ . '/../fixtures/factory.php';
-require_once __DIR__ . '/../runner/runner_base.php';
-require __DIR__ . '/../../vendor/autoload.php';
+require_once __DIR__.'/../fixtures/factory.php';
+require_once __DIR__.'/../runner/runner_base.php';
+require __DIR__.'/../../vendor/autoload.php';
 
 $runner = new Runner($argv);
 $runner->setScenarioName('bulk_write_per_shard');
@@ -41,7 +41,7 @@ if ($runner->shouldReset()) {
         $reset = DriverManager::getConnection(['url' => $runner->getDsn()]);
         $reset->executeStatement('TRUNCATE TABLE bench_itests_users');
     } catch (\Throwable $e) {
-        echo json_encode(['scenario' => 'bulk_write_per_shard', 'phase' => 'reset', 'error' => $e->getMessage()]) . "\n";
+        echo json_encode(['scenario' => 'bulk_write_per_shard', 'phase' => 'reset', 'error' => $e->getMessage()])."\n";
         exit(1);
     }
 }

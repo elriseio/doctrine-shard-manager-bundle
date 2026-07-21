@@ -40,7 +40,7 @@ final class DoctrineShardExtension extends Extension
         );
 
         $poolServiceId = $cacheConfig['pool_service_id'] ?? null;
-        if ($poolServiceId !== null) {
+        if (null !== $poolServiceId) {
             $definition->setArgument('$cache', new \Symfony\Component\DependencyInjection\Reference($poolServiceId));
         }
 

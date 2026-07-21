@@ -7,7 +7,6 @@ namespace Elrise\Bundle\DoctrineShardManager\Tests\Strategy;
 use Elrise\Bundle\DoctrineShardManager\Config\Dto\UuidShardConfig;
 use Elrise\Bundle\DoctrineShardManager\Strategy\UuidShardStrategy;
 use Elrise\Bundle\DoctrineShardManager\Tests\Db\RequiresDatabase;
-use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
 final class UuidShardStrategyIntegrationTest extends TestCase
@@ -26,7 +25,7 @@ final class UuidShardStrategyIntegrationTest extends TestCase
     {
         $strategy = new UuidShardStrategy(new UuidShardConfig(totalShards: 16));
 
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         $strategy->resolveShardId('not-a-uuid');
     }
 

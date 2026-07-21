@@ -1,0 +1,441 @@
+parameters:
+	ignoreErrors:
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Itests\\\\Fixtures\\\\Factory\\:\\:eventRow\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: itests/fixtures/factory.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Itests\\\\Fixtures\\\\Factory\\:\\:orderRow\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: itests/fixtures/factory.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Itests\\\\Fixtures\\\\Factory\\:\\:userRow\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: itests/fixtures/factory.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Itests\\\\Fixtures\\\\Strategies\\\\TenantPrefixedStrategy\\:\\:resolveShardId\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: itests/fixtures/strategies/TenantPrefixedStrategy.php
+
+		-
+			message: "#^Missing parameter \\$descriptor_spec \\(array\\) in call to function proc_open\\.$#"
+			count: 1
+			path: itests/runner/parallel.php
+
+		-
+			message: "#^Missing parameter \\$pipes \\(array\\<resource\\>\\) in call to function proc_open\\.$#"
+			count: 1
+			path: itests/runner/parallel.php
+
+		-
+			message: "#^Unknown parameter \\$descriptors in call to function proc_open\\.$#"
+			count: 1
+			path: itests/runner/parallel.php
+
+		-
+			message: "#^Unknown parameter \\$env in call to function proc_open\\.$#"
+			count: 1
+			path: itests/runner/parallel.php
+
+		-
+			message: "#^Constructor of class Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Itests\\\\Scenarios\\\\Runner has an unused parameter \\$argv\\.$#"
+			count: 1
+			path: itests/runner/runner_base.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Itests\\\\Scenarios\\\\Runner\\:\\:__construct\\(\\) has parameter \\$argv with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: itests/runner/runner_base.php
+
+		-
+			message: "#^Variable \\$argv might not be defined\\.$#"
+			count: 1
+			path: itests/scenarios/bulk_write_per_shard.php
+
+		-
+			message: "#^Variable \\$argv might not be defined\\.$#"
+			count: 1
+			path: itests/scenarios/cross_shard_lookup.php
+
+		-
+			message: "#^Variable \\$argv might not be defined\\.$#"
+			count: 1
+			path: itests/scenarios/shard_resolution_custom_strategy.php
+
+		-
+			message: "#^Call to static method getConnection\\(\\) on an unknown class Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Itests\\\\Scenarios\\\\DriverManager\\.$#"
+			count: 1
+			path: itests/scenarios/shard_resolution_hash.php
+
+		-
+			message: "#^Variable \\$argv might not be defined\\.$#"
+			count: 1
+			path: itests/scenarios/shard_resolution_hash.php
+
+		-
+			message: "#^Instantiating DateTimeImmutable with 2025\\-\\-1\\-01 produces an error\\: Unexpected character$#"
+			count: 1
+			path: itests/scenarios/shard_resolution_range.php
+
+		-
+			message: "#^Instantiating DateTimeImmutable with 2025\\-\\-10\\-01 produces an error\\: Unexpected character$#"
+			count: 1
+			path: itests/scenarios/shard_resolution_range.php
+
+		-
+			message: "#^Instantiating DateTimeImmutable with 2025\\-\\-2\\-01 produces an error\\: Unexpected character$#"
+			count: 1
+			path: itests/scenarios/shard_resolution_range.php
+
+		-
+			message: "#^Instantiating DateTimeImmutable with 2025\\-\\-3\\-01 produces an error\\: Unexpected character$#"
+			count: 1
+			path: itests/scenarios/shard_resolution_range.php
+
+		-
+			message: "#^Instantiating DateTimeImmutable with 2025\\-\\-4\\-01 produces an error\\: Unexpected character$#"
+			count: 1
+			path: itests/scenarios/shard_resolution_range.php
+
+		-
+			message: "#^Instantiating DateTimeImmutable with 2025\\-\\-5\\-01 produces an error\\: Unexpected character$#"
+			count: 1
+			path: itests/scenarios/shard_resolution_range.php
+
+		-
+			message: "#^Instantiating DateTimeImmutable with 2025\\-\\-6\\-01 produces an error\\: Unexpected character$#"
+			count: 1
+			path: itests/scenarios/shard_resolution_range.php
+
+		-
+			message: "#^Instantiating DateTimeImmutable with 2025\\-\\-7\\-01 produces an error\\: Unexpected character$#"
+			count: 1
+			path: itests/scenarios/shard_resolution_range.php
+
+		-
+			message: "#^Instantiating DateTimeImmutable with 2025\\-\\-8\\-01 produces an error\\: Unexpected character$#"
+			count: 1
+			path: itests/scenarios/shard_resolution_range.php
+
+		-
+			message: "#^Instantiating DateTimeImmutable with 2025\\-\\-9\\-01 produces an error\\: Unexpected character$#"
+			count: 1
+			path: itests/scenarios/shard_resolution_range.php
+
+		-
+			message: "#^Missing parameter \\$rangeTable \\(array\\) in call to Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Config\\\\Dto\\\\RangeShardConfig constructor\\.$#"
+			count: 1
+			path: itests/scenarios/shard_resolution_range.php
+
+		-
+			message: "#^Unknown parameter \\$ranges in call to Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Config\\\\Dto\\\\RangeShardConfig constructor\\.$#"
+			count: 1
+			path: itests/scenarios/shard_resolution_range.php
+
+		-
+			message: "#^Unknown parameter \\$totalShards in call to Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Config\\\\Dto\\\\RangeShardConfig constructor\\.$#"
+			count: 1
+			path: itests/scenarios/shard_resolution_range.php
+
+		-
+			message: "#^Variable \\$argv might not be defined\\.$#"
+			count: 1
+			path: itests/scenarios/shard_resolution_range.php
+
+		-
+			message: "#^Variable \\$argv might not be defined\\.$#"
+			count: 1
+			path: itests/scenarios/shard_resolution_uuid.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Attribute\\\\Sharding\\:\\:__construct\\(\\) has parameter \\$key with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Attribute/Sharding.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Attribute\\\\Sharding\\:\\:__construct\\(\\) has parameter \\$ranges with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Attribute/Sharding.php
+
+		-
+			message: "#^Method Doctrine\\\\ORM\\\\Tools\\\\SchemaTool\\:\\:updateSchema\\(\\) invoked with 2 parameters, 1 required\\.$#"
+			count: 1
+			path: src/Command/AddShardCommand.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Command\\\\AddShardCommand\\:\\:__construct\\(\\) has parameter \\$entityManagers with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Command/AddShardCommand.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Command\\\\ShardMigrationFactoryBuilder\\:\\:__construct\\(\\) has parameter \\$migrationsPaths with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Command/ShardMigrationFactoryBuilder.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Config\\\\Dto\\\\RangeShardConfig\\:\\:__construct\\(\\) has parameter \\$rangeTable with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Config/Dto/RangeShardConfig.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Config\\\\ShardConfigConverter\\:\\:normalizeKeys\\(\\) has parameter \\$config with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Config/ShardConfigConverter.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Config\\\\ShardConfigConverter\\:\\:normalizeKeys\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Config/ShardConfigConverter.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Config\\\\ShardConfigFactory\\:\\:__construct\\(\\) has parameter \\$config with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Config/ShardConfigFactory.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Contract\\\\ShardResolverInterface\\:\\:resolveShardIdFromCriteria\\(\\) has parameter \\$criteria with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Contract/ShardResolverInterface.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Contract\\\\ShardStrategyInterface\\:\\:resolveShardId\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Contract/ShardStrategyInterface.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Contract\\\\ShardedRepositoryInterface\\:\\:findBy\\(\\) has parameter \\$criteria with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Contract/ShardedRepositoryInterface.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Contract\\\\ShardedRepositoryInterface\\:\\:findOneBy\\(\\) has parameter \\$criteria with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Contract/ShardedRepositoryInterface.php
+
+		-
+			message: "#^Call to an undefined method Symfony\\\\Component\\\\Config\\\\Definition\\\\Builder\\\\ArrayNodeDefinition\\<Symfony\\\\Component\\\\Config\\\\Definition\\\\Builder\\\\NodeBuilder\\<Symfony\\\\Component\\\\Config\\\\Definition\\\\Builder\\\\ArrayNodeDefinition\\<Symfony\\\\Component\\\\Config\\\\Definition\\\\Builder\\\\TreeBuilder\\<string\\>\\>\\>\\>\\:\\:arrayNode\\(\\)\\.$#"
+			count: 1
+			path: src/DependencyInjection/Configuration.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\DependencyInjection\\\\DoctrineShardExtension\\:\\:applyResolverCacheWiring\\(\\) has parameter \\$cacheConfig with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/DependencyInjection/DoctrineShardExtension.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Listener\\\\ShardResolverListener\\:\\:prePersist\\(\\) has parameter \\$args with generic class Doctrine\\\\Persistence\\\\Event\\\\LifecycleEventArgs but does not specify its types\\: TObjectManager$#"
+			count: 1
+			path: src/Listener/ShardResolverListener.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Listener\\\\ShardResolverListener\\:\\:preRemove\\(\\) has parameter \\$args with generic class Doctrine\\\\Persistence\\\\Event\\\\LifecycleEventArgs but does not specify its types\\: TObjectManager$#"
+			count: 1
+			path: src/Listener/ShardResolverListener.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Listener\\\\ShardResolverListener\\:\\:preUpdate\\(\\) has parameter \\$args with generic class Doctrine\\\\Persistence\\\\Event\\\\LifecycleEventArgs but does not specify its types\\: TObjectManager$#"
+			count: 1
+			path: src/Listener/ShardResolverListener.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Listener\\\\ShardResolverListener\\:\\:switchToCorrectShard\\(\\) has parameter \\$args with generic class Doctrine\\\\Persistence\\\\Event\\\\LifecycleEventArgs but does not specify its types\\: TObjectManager$#"
+			count: 1
+			path: src/Listener/ShardResolverListener.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Manager\\\\EntityManagerProxy\\:\\:__construct\\(\\) has parameter \\$entityManagers with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Manager/EntityManagerProxy.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Manager\\\\ShardConnectionManager\\:\\:__construct\\(\\) has parameter \\$connections with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Manager/ShardConnectionManager.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Repository\\\\ShardedRepository\\:\\:findBy\\(\\) has parameter \\$criteria with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Repository/ShardedRepository.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Repository\\\\ShardedRepository\\:\\:findOneBy\\(\\) has parameter \\$criteria with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Repository/ShardedRepository.php
+
+		-
+			message: "#^Unable to resolve the template type T in call to method Doctrine\\\\ORM\\\\EntityManagerInterface\\:\\:getRepository\\(\\)$#"
+			count: 3
+			path: src/Repository/ShardedRepository.php
+
+		-
+			message: "#^Call to an undefined method Psr\\\\Cache\\\\CacheItemPoolInterface\\:\\:get\\(\\)\\.$#"
+			count: 3
+			path: src/Resolver/CachedShardResolver.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Resolver\\\\CachedShardResolver\\:\\:resolveShardIdFromCriteria\\(\\) has parameter \\$criteria with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Resolver/CachedShardResolver.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Resolver\\\\ShardResolver\\:\\:__construct\\(\\) has parameter \\$shardingConfigs with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Resolver/ShardResolver.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Resolver\\\\ShardResolver\\:\\:__construct\\(\\) has parameter \\$strategies with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Resolver/ShardResolver.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Resolver\\\\ShardResolver\\:\\:buildCompositeCriteria\\(\\) has parameter \\$criteria with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Resolver/ShardResolver.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Resolver\\\\ShardResolver\\:\\:buildCompositeCriteria\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Resolver/ShardResolver.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Resolver\\\\ShardResolver\\:\\:buildOptions\\(\\) has parameter \\$conf with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Resolver/ShardResolver.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Resolver\\\\ShardResolver\\:\\:buildOptions\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Resolver/ShardResolver.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Resolver\\\\ShardResolver\\:\\:extractShardingKey\\(\\) has parameter \\$key with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Resolver/ShardResolver.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Resolver\\\\ShardResolver\\:\\:getShardingConfig\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Resolver/ShardResolver.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Resolver\\\\ShardResolver\\:\\:resolveShardIdFromCriteria\\(\\) has parameter \\$criteria with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Resolver/ShardResolver.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Strategy\\\\HashShardStrategy\\:\\:resolveShardId\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Strategy/HashShardStrategy.php
+
+		-
+			message: "#^Variable \\$cacheItem in isset\\(\\) always exists and is not nullable\\.$#"
+			count: 1
+			path: src/Strategy/HashShardStrategy.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Strategy\\\\RangeShardStrategy\\:\\:checkRangeOverlaps\\(\\) has parameter \\$ranges with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Strategy/RangeShardStrategy.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Strategy\\\\RangeShardStrategy\\:\\:initializeRanges\\(\\) has parameter \\$rangeTable with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Strategy/RangeShardStrategy.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Strategy\\\\RangeShardStrategy\\:\\:resolveShardId\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Strategy/RangeShardStrategy.php
+
+		-
+			message: "#^Property Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Strategy\\\\RangeShardStrategy\\:\\:\\$ranges type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Strategy/RangeShardStrategy.php
+
+		-
+			message: "#^Property Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Strategy\\\\RangeShardStrategy\\:\\:\\$uniqueShards type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Strategy/RangeShardStrategy.php
+
+		-
+			message: "#^Variable \\$cacheItem in isset\\(\\) always exists and is not nullable\\.$#"
+			count: 1
+			path: src/Strategy/RangeShardStrategy.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Strategy\\\\UuidShardStrategy\\:\\:resolveShardId\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Strategy/UuidShardStrategy.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Strategy\\\\UuidShardStrategy\\:\\:resolveShardIndex\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: src/Strategy/UuidShardStrategy.php
+
+		-
+			message: "#^Part \\$this\\-\\>config \\(Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Config\\\\Dto\\\\UuidShardConfig\\) of encapsed string cannot be cast to string\\.$#"
+			count: 1
+			path: src/Strategy/UuidShardStrategy.php
+
+		-
+			message: "#^Match expression does not handle remaining value\\: true$#"
+			count: 1
+			path: tests/Finder/ShardedFinderTest.php
+
+		-
+			message: "#^Return type of call to method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Finder\\\\ShardedFinder\\:\\:find\\(\\) contains unresolvable type\\.$#"
+			count: 1
+			path: tests/Finder/ShardedFinderTest.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Tests\\\\Resolver\\\\CacheTestStrategy\\:\\:resolveShardId\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: tests/Resolver/CachedShardResolverTest.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Tests\\\\Resolver\\\\CompositeKeyHashStrategy\\:\\:resolveShardId\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: tests/Resolver/ShardResolverCompositeKeyTest.php
+
+		-
+			message: "#^Property Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Tests\\\\Resolver\\\\CompositeKeyHashStrategy\\:\\:\\$calledWith type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: tests/Resolver/ShardResolverCompositeKeyTest.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Tests\\\\Resolver\\\\PrecedenceHashStrategy\\:\\:resolveShardId\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: tests/Resolver/ShardResolverPrecedenceTest.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Tests\\\\Resolver\\\\PrecedenceRangeStrategy\\:\\:resolveShardId\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: tests/Resolver/ShardResolverPrecedenceTest.php
+
+		-
+			message: "#^Property Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Tests\\\\Resolver\\\\PrecedenceHashStrategy\\:\\:\\$calledWith type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: tests/Resolver/ShardResolverPrecedenceTest.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Tests\\\\Resolver\\\\FakeHashStrategy\\:\\:resolveShardId\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: tests/Resolver/ShardResolverTest.php
+
+		-
+			message: "#^Method class@anonymous/tests/Resolver/ShardResolverTest\\.php\\:70\\:\\:getId\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: tests/Resolver/ShardResolverTest.php
+
+		-
+			message: "#^Property Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Tests\\\\Resolver\\\\FakeHashStrategy\\:\\:\\$calledWith type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: tests/Resolver/ShardResolverTest.php
+
+		-
+			message: "#^Method Elrise\\\\Bundle\\\\DoctrineShardManager\\\\Tests\\\\Strategy\\\\RangeShardStrategyTest\\:\\:createStrategy\\(\\) has parameter \\$rangeTable with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: tests/Strategy/RangeShardStrategyTest.php

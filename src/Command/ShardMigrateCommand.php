@@ -65,7 +65,7 @@ class ShardMigrateCommand extends Command
         try {
             $planList = $this->buildPlan($factory, $migrationSet);
         } catch (\Throwable $e) {
-            $output->writeln('<error>Failed to build migration plan: ' . $e->getMessage() . '</error>');
+            $output->writeln('<error>Failed to build migration plan: '.$e->getMessage().'</error>');
 
             return Command::FAILURE;
         }
@@ -81,7 +81,7 @@ class ShardMigrateCommand extends Command
             return Command::SUCCESS;
         }
 
-        if ($count === 0) {
+        if (0 === $count) {
             $output->writeln(sprintf('<info>No pending migrations for shard=%s</info>', $shardId));
 
             return Command::SUCCESS;
@@ -99,7 +99,7 @@ class ShardMigrateCommand extends Command
     {
         $calculator = $factory->getMigrationPlanCalculator();
 
-        if ($migrationSet === null || $migrationSet === '') {
+        if (null === $migrationSet || '' === $migrationSet) {
             return $calculator->getPlanUntilVersion(new Version('latest'));
         }
 

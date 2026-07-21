@@ -75,7 +75,7 @@ final class ShardConnectionManagerBench
         $connections = [];
 
         for ($index = 0; $index < $count; ++$index) {
-            $connections['shard_' . $index] = $connection;
+            $connections['shard_'.$index] = $connection;
         }
 
         return $connections;

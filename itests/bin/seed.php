@@ -17,7 +17,7 @@ declare(strict_types=1);
  * The seed.sh wrapper invokes this driver per (vendor, table) tuple.
  */
 
-require_once __DIR__ . '/../fixtures/factory.php';
+require_once __DIR__.'/../fixtures/factory.php';
 
 use Doctrine\DBAL\DriverManager;
 use Elrise\Bundle\DoctrineShardManager\Itests\Fixtures\Factory;
@@ -41,7 +41,7 @@ if (!in_array($table, ['users', 'orders', 'events'], true)) {
     exit(2);
 }
 
-if ($dsn === '') {
+if ('' === $dsn) {
     fwrite(STDERR, "--dsn is required\n");
     exit(2);
 }
@@ -55,19 +55,19 @@ $chunk = max(1, $chunk);
 
 try {
     $conn = DriverManager::getConnection(['url' => $dsn]);
-} catch (\Throwable $e) {
+} catch (Throwable $e) {
     fwrite(STDERR, json_encode([
         'scenario' => 'seed',
         'vendor' => $vendor,
         'table' => $table,
         'error' => $e->getMessage(),
-    ]) . "\n");
+    ])."\n");
     exit(1);
 }
 
 $startedAt = hrtime(true);
 
-fwrite(STDERR, "##CHUNK_BOUNDARY## " . hrtime(true) . "\n");
+fwrite(STDERR, '##CHUNK_BOUNDARY## '.hrtime(true)."\n");
 
 $offset = 0;
 $inserted = 0;
@@ -82,14 +82,14 @@ while ($offset < $rows) {
 
     $conn->transactional(static function ($conn) use ($table, $rowsBuffer): void {
         foreach ($rowsBuffer as $row) {
-            $conn->insert('bench_itests_' . $table, $row);
+            $conn->insert('bench_itests_'.$table, $row);
         }
     });
 
     $inserted += $batch;
     $offset += $batch;
 
-    fwrite(STDERR, "##CHUNK_BOUNDARY## " . hrtime(true) . "\n");
+    fwrite(STDERR, '##CHUNK_BOUNDARY## '.hrtime(true)."\n");
 }
 
 $durationS = (hrtime(true) - $startedAt) / 1e9;
@@ -103,6 +103,6 @@ echo json_encode([
     'duration_s' => round($durationS, 4),
     'ops_per_sec' => $opsPerSec,
     'errors' => 0,
-], JSON_THROW_ON_ERROR) . "\n";
+], JSON_THROW_ON_ERROR)."\n";
 
 exit(0);

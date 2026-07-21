@@ -52,6 +52,9 @@
     },
     "scripts": {
         "bench": "phpbench run --report=aggregate",
-        "cs:fix": "@php vendor/bin/php-cs-fixer fix"
+        "cs:check": "bash -c 'PHP_CS_FIXER_IGNORE_ENV=1 php vendor/bin/php-cs-fixer fix --dry-run --diff'",
+        "cs:fix": "bash -c 'PHP_CS_FIXER_IGNORE_ENV=1 php vendor/bin/php-cs-fixer fix'",
+        "phpstan": "@php vendor/bin/phpstan analyse --memory-limit=1G",
+        "phpstan-baseline": "@php vendor/bin/phpstan analyse --memory-limit=1G --generate-baseline"
     }
 }

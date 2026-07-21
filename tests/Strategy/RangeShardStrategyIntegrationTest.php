@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace Elrise\Bundle\DoctrineShardManager\Tests\Strategy;
 
-use DateTimeImmutable;
 use Elrise\Bundle\DoctrineShardManager\Config\Dto\RangeShardConfig;
 use Elrise\Bundle\DoctrineShardManager\Strategy\RangeShardStrategy;
 use Elrise\Bundle\DoctrineShardManager\Tests\Db\RequiresDatabase;
 use PHPUnit\Framework\TestCase;
-use RuntimeException;
 
 final class RangeShardStrategyIntegrationTest extends TestCase
 {
@@ -19,15 +17,15 @@ final class RangeShardStrategyIntegrationTest extends TestCase
     {
         $strategy = $this->createStrategy();
 
-        $this->assertSame('shard_1', $strategy->resolveShardId(new DateTimeImmutable('2025-06-15T12:00:00+00:00')));
+        $this->assertSame('shard_1', $strategy->resolveShardId(new \DateTimeImmutable('2025-06-15T12:00:00+00:00')));
     }
 
     public function testResolveShardIdThrowsWhenDatetimeIsOutsideRanges(): void
     {
         $strategy = $this->createStrategy();
 
-        $this->expectException(RuntimeException::class);
-        $strategy->resolveShardId(new DateTimeImmutable('2026-01-01T00:00:00+00:00'));
+        $this->expectException(\RuntimeException::class);
+        $strategy->resolveShardId(new \DateTimeImmutable('2026-01-01T00:00:00+00:00'));
     }
 
     protected function platformKey(): string

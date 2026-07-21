@@ -1,0 +1,14 @@
+includes:
+    - phpstan-baseline.neon
+
+parameters:
+    level: 6
+    paths:
+        - src/
+        - tests/
+        - itests/
+        - bench/
+    excludePaths:
+        - itests/reports/
+        - itests/runner/metrics.php
+    treatPhpDocTypesAsCertain: false

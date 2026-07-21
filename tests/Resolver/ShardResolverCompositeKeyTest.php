@@ -33,7 +33,7 @@ class ShardResolverCompositeKeyTest extends TestCase
         );
 
         $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessage("Missing key 'region' in criteria for " . CompositeKeyEntity::class);
+        $this->expectExceptionMessage("Missing key 'region' in criteria for ".CompositeKeyEntity::class);
 
         $resolver->resolveShardIdFromCriteria(['tenantId' => 1], CompositeKeyEntity::class);
     }
@@ -108,7 +108,7 @@ class CompositeKeyHashStrategy implements ShardStrategyInterface
 
     public function resolveShardId(mixed $key, array $options = []): string
     {
-        $this->callCount++;
+        ++$this->callCount;
         $this->calledWith[] = [$key, $options];
 
         $count = $options['shardCount'] ?? 1;

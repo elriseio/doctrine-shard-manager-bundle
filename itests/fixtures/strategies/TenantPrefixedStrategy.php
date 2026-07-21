@@ -27,9 +27,7 @@ final class TenantPrefixedStrategy extends AbstractShardStrategy implements Shar
     public function resolveShardId(mixed $key, array $options = []): ?string
     {
         if (!is_string($key) || !str_starts_with($key, 'tenant_')) {
-            throw new \InvalidArgumentException(
-                "TenantPrefixedStrategy requires a 'tenant_<id>' key, got: " . var_export($key, true),
-            );
+            throw new \InvalidArgumentException("TenantPrefixedStrategy requires a 'tenant_<id>' key, got: ".var_export($key, true));
         }
 
         $tenantId = (int) substr($key, 7);
@@ -46,9 +44,7 @@ final class TenantPrefixedStrategy extends AbstractShardStrategy implements Shar
     public function resolveShardIndex(mixed $key): int
     {
         if (!is_string($key) || !str_starts_with($key, 'tenant_')) {
-            throw new \InvalidArgumentException(
-                "TenantPrefixedStrategy requires a 'tenant_<id>' key, got: " . var_export($key, true),
-            );
+            throw new \InvalidArgumentException("TenantPrefixedStrategy requires a 'tenant_<id>' key, got: ".var_export($key, true));
         }
 
         $tenantId = (int) substr($key, 7);

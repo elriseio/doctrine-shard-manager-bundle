@@ -19,8 +19,9 @@ interface ShardContextInterface
     /**
      * Execute a callback in the context of the specified shard.
      *
-     * @param string $shardId The shard identifier
+     * @param string                                  $shardId  The shard identifier
      * @param callable(EntityManagerInterface): mixed $callback Callback that receives the EntityManager
+     *
      * @return mixed The value returned by the callback
      */
     public function withShard(string $shardId, callable $callback): mixed;

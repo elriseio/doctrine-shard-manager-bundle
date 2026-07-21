@@ -8,7 +8,6 @@ use Doctrine\DBAL\Connection;
 use Elrise\Bundle\DoctrineShardManager\Context\ShardContext;
 use Elrise\Bundle\DoctrineShardManager\Contract\EntityManagerProxyInterface;
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardConnectionManagerInterface;
-use Elrise\Bundle\DoctrineShardManager\Contract\ShardContextInterface;
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardResolverInterface;
 use Elrise\Bundle\DoctrineShardManager\Exception\MissingShardConnectionException;
 use Elrise\Bundle\DoctrineShardManager\Finder\ShardedFinder;
@@ -28,7 +27,7 @@ class ShardedFinderTest extends TestCase
         $manager = new ShardConnectionManager(['shard_a' => $this->createMock(Connection::class)]);
         $finder = new ShardedFinder($manager);
 
-        $rows = iterator_to_array($finder->find(static fn() => [], []), false);
+        $rows = iterator_to_array($finder->find(static fn () => [], []), false);
 
         $this->assertSame([], $rows);
     }
@@ -47,10 +46,12 @@ class ShardedFinderTest extends TestCase
         $query = static function (Connection $connection) use (&$received, $shardA, $shardB): array {
             if ($connection === $shardA) {
                 $received[] = 'shard_a';
+
                 return ['a1', 'a2', 'a3'];
             }
             if ($connection === $shardB) {
                 $received[] = 'shard_b';
+
                 return ['b1', 'b2'];
             }
             throw new \RuntimeException('unexpected connection');
@@ -74,7 +75,7 @@ class ShardedFinderTest extends TestCase
 
         try {
             iterator_to_array(
-                $finder->find(static fn() => [], ['shard_b']),
+                $finder->find(static fn () => [], ['shard_b']),
                 false,
             );
             $this->fail('Expected RuntimeException');
@@ -129,6 +130,7 @@ class ShardedFinderTest extends TestCase
                 $connection === $shardB => 'shard_b',
                 $connection === $shardC => 'shard_c',
             };
+
             return match (true) {
                 $connection === $shardA => ['a1', 'a2'],
                 $connection === $shardB => ['b1', 'b2'],
@@ -139,7 +141,7 @@ class ShardedFinderTest extends TestCase
         $collected = [];
         foreach ($finder->find($query, ['shard_a', 'shard_b', 'shard_c']) as $row) {
             $collected[] = $row;
-            if (count($collected) === 3) {
+            if (3 === count($collected)) {
                 break;
             }
         }
@@ -167,7 +169,7 @@ class ShardedFinderTest extends TestCase
         $finder = new ShardedFinder($manager);
 
         iterator_to_array(
-            $finder->find(static fn() => ['row_a_1', 'row_a_2'], ['shard_a']),
+            $finder->find(static fn () => ['row_a_1', 'row_a_2'], ['shard_a']),
             false,
         );
 

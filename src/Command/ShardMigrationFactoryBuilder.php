@@ -32,7 +32,7 @@ class ShardMigrationFactoryBuilder
 
     public function buildFromConnection(Connection $connection): DependencyFactory
     {
-        $config = $this->migrationsPaths === []
+        $config = [] === $this->migrationsPaths
             ? []
             : ['migrations_paths' => $this->migrationsPaths];
 

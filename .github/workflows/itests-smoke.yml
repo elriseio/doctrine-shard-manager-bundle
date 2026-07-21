@@ -8,7 +8,36 @@ on:
   workflow_dispatch:
 
 jobs:
+  quality-gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+
+      - name: Cache Composer
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.json') }}
+
+      - name: Install dependencies
+        run: composer install --no-progress --prefer-dist --no-interaction
+
+      - name: PHPStan static analysis
+        run: composer phpstan
+
+      - name: PHP-CS-Fixer dry-run
+        run: composer cs:check
+
   smoke:
+    needs: [quality-gates]
     runs-on: ubuntu-latest
     timeout-minutes: 30
 

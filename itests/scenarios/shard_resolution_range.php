@@ -12,13 +12,12 @@ declare(strict_types=1);
 
 namespace Elrise\Bundle\DoctrineShardManager\Itests\Scenarios;
 
-use Doctrine\DBAL\DriverManager;
 use Elrise\Bundle\DoctrineShardManager\Config\Dto\RangeShardConfig;
 use Elrise\Bundle\DoctrineShardManager\Strategy\RangeShardStrategy;
 
-require_once __DIR__ . '/../fixtures/factory.php';
-require_once __DIR__ . '/../runner/runner_base.php';
-require __DIR__ . '/../../vendor/autoload.php';
+require_once __DIR__.'/../fixtures/factory.php';
+require_once __DIR__.'/../runner/runner_base.php';
+require __DIR__.'/../../vendor/autoload.php';
 
 $runner = new Runner($argv);
 $runner->setScenarioName('shard_resolution_range');
@@ -40,7 +39,7 @@ $runner->run(static function ($conn, int $offset, int $batch) use ($strategy): v
     $conn->beginTransaction();
     try {
         for ($i = 0; $i < $batch; ++$i) {
-            $key = sprintf('2025-%02d-%02d', ((($offset + $i) % 12) + 1), 1);
+            $key = sprintf('2025-%02d-%02d', (($offset + $i) % 12) + 1, 1);
             $shardId = $strategy->resolveShardId(new \DateTimeImmutable($key));
             $conn->insert('bench_itests_shard_routing', [
                 'entity_class' => 'Itests\\RangeKey',

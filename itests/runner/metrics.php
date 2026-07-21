@@ -14,13 +14,13 @@ namespace Elrise\Bundle\DoctrineShardManager\Itests\Runner;
 final class MetricsCollector
 {
     /**
-     * @param list<int|float> $samples Latency samples in milliseconds.
+     * @param list<int|float> $samples latency samples in milliseconds
      *
      * @return array{p50: float, p95: float, p99: float, samples: int}
      */
     public static function computePercentiles(array $samples): array
     {
-        if ($samples === []) {
+        if ([] === $samples) {
             return ['p50' => 0.0, 'p95' => 0.0, 'p99' => 0.0, 'samples' => 0];
         }
 
@@ -41,7 +41,7 @@ final class MetricsCollector
     private static function percentile(array $sortedSamples, float $p): float
     {
         $count = count($sortedSamples);
-        if ($count === 1) {
+        if (1 === $count) {
             return (float) $sortedSamples[0];
         }
 

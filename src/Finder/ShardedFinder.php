@@ -32,8 +32,10 @@ final class ShardedFinder
 
     /**
      * @template T
+     *
      * @param callable(Connection): iterable<T> $query
-     * @param list<string> $shardIds
+     * @param list<string>                      $shardIds
+     *
      * @return \Generator<int, T, mixed, void>
      */
     public function find(callable $query, array $shardIds): \Generator
@@ -42,29 +44,13 @@ final class ShardedFinder
             try {
                 $connection = $this->connectionManager->getConnectionForShard($shardId);
             } catch (\Throwable $e) {
-                throw new \RuntimeException(
-                    sprintf(
-                        "ShardedFinder failed on shard '%s' during connection resolution: %s",
-                        $shardId,
-                        $e->getMessage(),
-                    ),
-                    0,
-                    $e,
-                );
+                throw new \RuntimeException(sprintf("ShardedFinder failed on shard '%s' during connection resolution: %s", $shardId, $e->getMessage()), 0, $e);
             }
 
             try {
                 $rows = $query($connection);
             } catch (\Throwable $e) {
-                throw new \RuntimeException(
-                    sprintf(
-                        "ShardedFinder failed on shard '%s' during query: %s",
-                        $shardId,
-                        $e->getMessage(),
-                    ),
-                    0,
-                    $e,
-                );
+                throw new \RuntimeException(sprintf("ShardedFinder failed on shard '%s' during query: %s", $shardId, $e->getMessage()), 0, $e);
             }
 
             foreach ($rows as $row) {

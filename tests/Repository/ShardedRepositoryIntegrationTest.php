@@ -31,7 +31,7 @@ final class ShardedRepositoryIntegrationTest extends TestCase
         );
         $entity = new RepositoryIntegrationEntity(
             '42',
-            'integration-' . bin2hex(random_bytes(6)) . '@example.test',
+            'integration-'.bin2hex(random_bytes(6)).'@example.test',
             ['source' => 'integration'],
         );
 

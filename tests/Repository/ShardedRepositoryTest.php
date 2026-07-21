@@ -37,14 +37,13 @@ class ShardedRepositoryTest extends TestCase
         $context->expects($this->once())
             ->method('withShard')
             ->with('shard_0', $this->isType('callable'))
-            ->willReturnCallback(fn($shardId, $callback) => $callback($em));
+            ->willReturnCallback(fn ($shardId, $callback) => $callback($em));
 
         $repo = new ShardedRepository($context, $resolver);
         $result = $repo->findOneById(123, $entityClass);
 
         $this->assertSame($entity, $result);
     }
-
 
     public function testPersistToShard(): void
     {
@@ -56,14 +55,13 @@ class ShardedRepositoryTest extends TestCase
         $context->expects($this->once())
             ->method('withEntity')
             ->with($entity, $this->callback('is_callable'))
-            ->willReturnCallback(fn($entity, $callback) => $callback($em));
+            ->willReturnCallback(fn ($entity, $callback) => $callback($em));
 
         $resolver = $this->createMock(ShardResolverInterface::class);
 
         $repo = new ShardedRepository($context, $resolver);
         $this->assertSame($entity, $repo->persistToShard($entity));
     }
-
 
     public function testRemoveFromShard(): void
     {
@@ -75,14 +73,13 @@ class ShardedRepositoryTest extends TestCase
         $context->expects($this->once())
             ->method('withEntity')
             ->with($entity, $this->callback('is_callable'))
-            ->willReturnCallback(fn($entity, $callback) => $callback($em));
+            ->willReturnCallback(fn ($entity, $callback) => $callback($em));
 
         $resolver = $this->createMock(ShardResolverInterface::class);
 
         $repo = new ShardedRepository($context, $resolver);
         $repo->removeFromShard($entity);
     }
-
 
     public function testFlushShard(): void
     {
@@ -94,14 +91,13 @@ class ShardedRepositoryTest extends TestCase
         $context->expects($this->once())
             ->method('withEntity')
             ->with($entity, $this->callback('is_callable'))
-            ->willReturnCallback(fn($entity, $callback) => $callback($em));
+            ->willReturnCallback(fn ($entity, $callback) => $callback($em));
 
         $resolver = $this->createMock(ShardResolverInterface::class);
 
         $repo = new ShardedRepository($context, $resolver);
         $this->assertSame($entity, $repo->flushShard($entity));
     }
-
 
     public function testFindBy(): void
     {
@@ -129,7 +125,7 @@ class ShardedRepositoryTest extends TestCase
         $context->expects($this->once())
             ->method('withShard')
             ->with('shard_0', $this->callback('is_callable'))
-            ->willReturnCallback(fn($shardId, $callback) => $callback($em));
+            ->willReturnCallback(fn ($shardId, $callback) => $callback($em));
 
         $shardedRepo = new ShardedRepository($context, $resolver);
 
@@ -163,12 +159,11 @@ class ShardedRepositoryTest extends TestCase
         $context->expects($this->once())
             ->method('withShard')
             ->with('shard_1', $this->callback('is_callable'))
-            ->willReturnCallback(fn($shardId, $callback) => $callback($em));
+            ->willReturnCallback(fn ($shardId, $callback) => $callback($em));
 
         $shardedRepo = new ShardedRepository($context, $resolver);
 
         $result = $shardedRepo->findOneBy($criteria, $entityClass);
         $this->assertSame($expected, $result);
     }
-
 }

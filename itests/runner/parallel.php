@@ -26,16 +26,16 @@ if (PHP_SAPI !== 'cli') {
     exit(2);
 }
 
-require_once __DIR__ . '/../../vendor/autoload.php';
+require_once __DIR__.'/../../vendor/autoload.php';
 
 $opts = getopt('', ['scenario::', 'vendor::', 'workers::', 'rows::', 'chunk::', 'warmup', 'reset', 'dsn::']);
 $scenario = (string) ($opts['scenario'] ?? '');
-$vendor   = (string) ($opts['vendor'] ?? '');
-$workers  = max(1, (int) ($opts['workers'] ?? 1));
-$rows     = (int) ($opts['rows'] ?? 0);
-$chunk    = (int) ($opts['chunk'] ?? 100);
+$vendor = (string) ($opts['vendor'] ?? '');
+$workers = max(1, (int) ($opts['workers'] ?? 1));
+$rows = (int) ($opts['rows'] ?? 0);
+$chunk = (int) ($opts['chunk'] ?? 100);
 
-if ($scenario === '' || $vendor === '' || $rows <= 0) {
+if ('' === $scenario || '' === $vendor || $rows <= 0) {
     fwrite(STDERR, "--scenario, --vendor, --rows are required\n");
     exit(2);
 }
@@ -45,7 +45,7 @@ $dsn = (string) ($opts['dsn'] ?? match ($vendor) {
     default => 'pgsql://postgres:itests@127.0.0.1:54321/itests',
 });
 
-$scenarioFile = __DIR__ . "/../scenarios/{$scenario}.php";
+$scenarioFile = __DIR__."/../scenarios/{$scenario}.php";
 if (!is_file($scenarioFile)) {
     fwrite(STDERR, "scenario file not found: {$scenarioFile}\n");
     exit(2);
@@ -59,12 +59,16 @@ $argv = [
     '--rows', (string) $rows,
     '--chunk', (string) $chunk,
 ];
-if (isset($opts['warmup'])) { $argv[] = '--warmup'; }
-if (isset($opts['reset']))  { $argv[] = '--reset'; }
+if (isset($opts['warmup'])) {
+    $argv[] = '--warmup';
+}
+if (isset($opts['reset'])) {
+    $argv[] = '--reset';
+}
 
 $procs = [];
 $pipes = [];
-for ($i = 0; $i < $workers; $i++) {
+for ($i = 0; $i < $workers; ++$i) {
     $proc = proc_open(
         command: $argv,
         descriptors: [
@@ -80,7 +84,7 @@ for ($i = 0; $i < $workers; $i++) {
     }
     $procs[$i] = $proc;
     $pipes[$i] = [
-        'stdout' => stream_get_contents($proc, 1) === false ? null : null,
+        'stdout' => false === stream_get_contents($proc, 1) ? null : null,
         'stderr' => null,
     ];
     // Re-open for non-blocking reads.
@@ -122,7 +126,7 @@ foreach ($procs as $i => $proc) {
     // proc_get_status doesn't expose stdout directly in older PHP; we rely on the
     // assumption that stdout lines are short JSON envelopes.
     $perWorker[$i]['rc'] = proc_close($proc);
-    if ($perWorker[$i]['rc'] !== 0) {
+    if (0 !== $perWorker[$i]['rc']) {
         $allRcOk = false;
     }
 }
@@ -130,7 +134,7 @@ foreach ($procs as $i => $proc) {
 foreach ($perWorker as $i => $w) {
     $line = $w['stdout'];
     $line = trim($line);
-    if ($line === '') {
+    if ('' === $line) {
         // Nothing captured — surface as an error envelope.
         $envelope = [
             'envelope_version' => 1,
@@ -142,7 +146,7 @@ foreach ($perWorker as $i => $w) {
         ];
     } else {
         $last = strrchr($line, "\n");
-        $lastLine = $last === false ? $line : substr($last, 1);
+        $lastLine = false === $last ? $line : substr($last, 1);
         $envelope = json_decode($lastLine, true);
         if (!is_array($envelope)) {
             $envelope = ['raw' => $lastLine, 'rc' => $w['rc']];
@@ -161,7 +165,7 @@ foreach ($perWorker as $i => $w) {
         $maxP95 = max($maxP95, (float) $envelope['latency_ms']['p95']);
     }
 
-    echo json_encode($envelope, JSON_THROW_ON_ERROR) . "\n";
+    echo json_encode($envelope, JSON_THROW_ON_ERROR)."\n";
 }
 
 $summary = [
@@ -172,6 +176,6 @@ $summary = [
     'aggregate_p95_ms' => $maxP95,
     'all_workers_ok' => $allRcOk,
 ];
-echo json_encode($summary, JSON_THROW_ON_ERROR) . "\n";
+echo json_encode($summary, JSON_THROW_ON_ERROR)."\n";
 
 exit($allRcOk ? 0 : 1);
