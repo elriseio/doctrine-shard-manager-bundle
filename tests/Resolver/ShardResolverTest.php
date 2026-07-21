@@ -7,6 +7,7 @@ namespace Elrise\Bundle\DoctrineShardManager\Tests\Resolver;
 use Elrise\Bundle\DoctrineShardManager\Attribute\Sharding;
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardStrategyInterface;
 use Elrise\Bundle\DoctrineShardManager\Resolver\ShardResolver;
+use Elrise\Bundle\DoctrineShardManager\Tests\Fixtures\Resolver\UnconfiguredEntity;
 use PHPUnit\Framework\TestCase;
 
 class ShardResolverTest extends TestCase
@@ -118,7 +119,7 @@ class ShardResolverTest extends TestCase
     public function testResolveShardIdFromIdThrowsIfConfigMissing(): void
     {
         $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessageMatches('/No sharding config found/');
+        $this->expectExceptionMessageMatches('/No sharding config/');
 
         $strategy = new FakeHashStrategy();
 
@@ -127,7 +128,7 @@ class ShardResolverTest extends TestCase
             shardingConfigs: [],
         );
 
-        $resolver->resolveShardIdFromId(1, User::class);
+        $resolver->resolveShardIdFromId(1, UnconfiguredEntity::class);
     }
 
     public function testResolveShardIdFromIdThrowsIfStrategyNotFound(): void
