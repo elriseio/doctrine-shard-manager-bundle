@@ -13,10 +13,12 @@ use Doctrine\Migrations\Version\Version;
 use Elrise\Bundle\DoctrineShardManager\Command\ShardMigrateCommand;
 use Elrise\Bundle\DoctrineShardManager\Command\ShardMigrationFactoryBuilder;
 use Elrise\Bundle\DoctrineShardManager\Exception\MissingShardConnectionException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 
+#[AllowMockObjectsWithoutExpectations]
 class ShardMigrateCommandTest extends TestCase
 {
     public function testHappyPathRunsMigrationsOnTheConfiguredShard(): void

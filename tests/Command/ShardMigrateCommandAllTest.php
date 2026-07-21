@@ -6,10 +6,12 @@ namespace Elrise\Bundle\DoctrineShardManager\Tests\Command;
 
 use Elrise\Bundle\DoctrineShardManager\Command\ShardMigrateCommand;
 use Elrise\Bundle\DoctrineShardManager\Command\ShardMigrationFactoryBuilder;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Tester\CommandTester;
 
+#[AllowMockObjectsWithoutExpectations]
 final class ShardMigrateCommandAllTest extends TestCase
 {
     public function testHappyPathAllShardsMigrated(): void

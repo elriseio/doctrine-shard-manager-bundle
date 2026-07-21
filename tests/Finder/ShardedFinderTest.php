@@ -12,6 +12,7 @@ use Elrise\Bundle\DoctrineShardManager\Contract\ShardResolverInterface;
 use Elrise\Bundle\DoctrineShardManager\Exception\MissingShardConnectionException;
 use Elrise\Bundle\DoctrineShardManager\Finder\ShardedFinder;
 use Elrise\Bundle\DoctrineShardManager\Manager\ShardConnectionManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -20,6 +21,7 @@ use PHPUnit\Framework\TestCase;
  * Six cases cover the test obligations in
  * `docs/contracts/sharded-finder.md::Test Obligations`.
  */
+#[AllowMockObjectsWithoutExpectations]
 class ShardedFinderTest extends TestCase
 {
     public function testEmptyShardIdsReturnsEmptyGenerator(): void

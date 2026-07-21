@@ -9,8 +9,10 @@ use Elrise\Bundle\DoctrineShardManager\Context\ShardContext;
 use Elrise\Bundle\DoctrineShardManager\Contract\EntityManagerProxyInterface;
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardConnectionManagerInterface;
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardResolverInterface;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
+#[AllowMockObjectsWithoutExpectations]
 final class ShardContextWithEntitiesTest extends TestCase
 {
     public function testHappyPathInvokesCallbackOncePerShard(): void

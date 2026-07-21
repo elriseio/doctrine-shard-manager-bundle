@@ -7,6 +7,7 @@ namespace Elrise\Bundle\DoctrineShardManager\Tests\Command;
 use Elrise\Bundle\DoctrineShardManager\Attribute\Sharding;
 use Elrise\Bundle\DoctrineShardManager\Command\ShardExplainCommand;
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardResolverInterface;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -20,6 +21,7 @@ final class FakeShardExplainedEntity
     }
 }
 
+#[AllowMockObjectsWithoutExpectations]
 final class ShardExplainCommandTest extends TestCase
 {
     public function testKnownKeyAndStrategy(): void

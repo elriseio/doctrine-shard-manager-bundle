@@ -7,9 +7,11 @@ namespace Elrise\Bundle\DoctrineShardManager\Tests\Finder;
 use Doctrine\DBAL\Connection;
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardConnectionManagerInterface;
 use Elrise\Bundle\DoctrineShardManager\Finder\ShardedFinder;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
+#[AllowMockObjectsWithoutExpectations]
 final class ShardedFinderReplicaTest extends TestCase
 {
     public function testReplicaAwareTrueWithReachableReplica(): void

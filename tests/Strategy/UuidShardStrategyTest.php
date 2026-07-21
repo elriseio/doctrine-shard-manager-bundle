@@ -6,12 +6,14 @@ namespace Elrise\Bundle\DoctrineShardManager\Tests\Strategy;
 
 use Elrise\Bundle\DoctrineShardManager\Config\Dto\UuidShardConfig;
 use Elrise\Bundle\DoctrineShardManager\Strategy\UuidShardStrategy;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Cache\CacheItemInterface;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 
+#[AllowMockObjectsWithoutExpectations]
 class UuidShardStrategyTest extends TestCase
 {
     public function testConstructWithValidParameters(): void

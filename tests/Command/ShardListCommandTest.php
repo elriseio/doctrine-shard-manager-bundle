@@ -8,10 +8,12 @@ use Doctrine\DBAL\Connection;
 use Elrise\Bundle\DoctrineShardManager\Command\ShardListCommand;
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardConnectionManagerInterface;
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardResolverInterface;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Tester\CommandTester;
 
+#[AllowMockObjectsWithoutExpectations]
 final class ShardListCommandTest extends TestCase
 {
     public function testEmptyConfiguration(): void

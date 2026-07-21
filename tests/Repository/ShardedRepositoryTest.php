@@ -7,8 +7,10 @@ use Doctrine\ORM\EntityRepository;
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardContextInterface;
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardResolverInterface;
 use Elrise\Bundle\DoctrineShardManager\Repository\ShardedRepository;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
+#[AllowMockObjectsWithoutExpectations]
 class ShardedRepositoryTest extends TestCase
 {
     public function testFindById(): void
@@ -36,7 +38,7 @@ class ShardedRepositoryTest extends TestCase
         $context = $this->createMock(ShardContextInterface::class);
         $context->expects($this->once())
             ->method('withShard')
-            ->with('shard_0', $this->isType('callable'))
+            ->with('shard_0', $this->isCallable())
             ->willReturnCallback(fn ($shardId, $callback) => $callback($em));
 
         $repo = new ShardedRepository($context, $resolver);

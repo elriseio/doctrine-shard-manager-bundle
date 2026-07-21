@@ -7,10 +7,12 @@ namespace Elrise\Bundle\DoctrineShardManager\Tests\Command;
 use Doctrine\DBAL\Connection;
 use Elrise\Bundle\DoctrineShardManager\Command\ShardStatusCommand;
 use Elrise\Bundle\DoctrineShardManager\Contract\ShardConnectionManagerInterface;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Tester\CommandTester;
 
+#[AllowMockObjectsWithoutExpectations]
 final class ShardStatusCommandTest extends TestCase
 {
     public function testAllReachable(): void
