@@ -97,6 +97,19 @@ Micro-benchmarks measure single-process costs. The multi-process, database-backe
 pipeline is documented in `itests/README.md` and its component contract is described in
 `docs/components/itests-pipeline.md`.
 
+The two pipelines share a single connection env contract. Subjects and scenarios both read
+the same env vars; the canonical alias is `BENCH_DATABASE_URL`. Micro-benchmarks consume it
+when a subject needs a real connection (`vendor/bin/phpbench run ... --report=aggregate`);
+the integration load-testing harness resolves it from the same variable through
+`itests/bin/run-scenario.sh` and the per-vendor `itests/docker-compose.yml`. Setting
+`BENCH_DATABASE_URL` once is enough to opt both pipelines into the same DSN.
+
+The harness emits one canonical envelope per scenario run with keys
+`envelope_version`, `run_id`, `scenario`, `vendor`, `host`, `started_at`, `finished_at`,
+`scenario_result`, `db_counters`, `latency_ms`, `errors`. CI smoke lives at
+`.github/workflows/itests-smoke.yml` and is the only place where the cross-vendor matrix
+(mysql × pg × 5 scenarios) is exercised end-to-end.
+
 ## References
 
 - `docs/components/bench.md` — benchmark component contract.

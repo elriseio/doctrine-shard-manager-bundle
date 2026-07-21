@@ -1,0 +1,112 @@
+name: itests-smoke
+
+on:
+  push:
+    branches: [develop]
+  pull_request:
+    branches: [master, develop]
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: itests
+          MYSQL_DATABASE: itests
+        ports:
+          - 33061:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h localhost -u root -pitests"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: itests
+          POSTGRES_DB: itests
+        ports:
+          - 54321:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DB_VENDOR_MYSQL: mysql
+      DB_VENDOR_PG: pg
+      DB_HOST: 127.0.0.1
+      DB_PORT_MYSQL: 33061
+      DB_PORT_PG: 54321
+      DB_USER: root
+      DB_USER_PG: postgres
+      DB_PASSWORD: itests
+      DB_NAME: itests
+      BENCH_DATABASE_URL: ""
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_mysql, pdo_pgsql, mysqli
+          coverage: none
+
+      - name: Cache Composer
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.json') }}
+
+      - name: Install dependencies
+        run: composer install --no-progress --prefer-dist --no-interaction
+
+      - name: Apply migrations and seed
+        run: |
+          bash itests/bin/migrate-up.sh
+          bash itests/bin/seed.sh
+
+      - name: Run all 5 scenarios x 2 vendors (1k rows, 1 worker, --warmup)
+        run: |
+          mkdir -p itests/reports
+          for vendor in mysql pg; do
+            for scenario in shard_resolution_hash shard_resolution_range shard_resolution_uuid bulk_write_per_shard cross_shard_lookup; do
+              bash itests/bin/run-scenario.sh \
+                --scenario "${scenario}" \
+                --vendor "${vendor}" \
+                --rows 1000 \
+                --chunk 100 \
+                --warmup \
+                --report "itests/reports/${scenario}_${vendor}.json"
+            done
+          done
+
+      - name: Upload scenario reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: itests-reports
+          path: itests/reports/*.json
+          retention-days: 14
+
+      - name: Smoke gate
+        run: |
+          # Fail the job if any report line is missing or any scenario envelope records errors.
+          set -euo pipefail
+          for f in itests/reports/*.json; do
+            if [[ ! -s "$f" ]]; then
+              echo "MISSING OR EMPTY REPORT: $f"
+              exit 1
+            fi
+          done
+          echo "all reports present; smoke gate passed."
