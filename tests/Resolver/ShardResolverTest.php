@@ -69,7 +69,7 @@ class ShardResolverTest extends TestCase
 
         // Класс без атрибута и без конфига
         $anon = new class {
-            public function getId()
+            public function getId(): int
             {
                 return 1;
             }

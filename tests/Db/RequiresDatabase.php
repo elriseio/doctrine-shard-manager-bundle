@@ -127,6 +127,13 @@ trait RequiresDatabase
      * Override with SHARD_FIXTURE_NAMESPACE env var (lowercase identifier,
      * up to 63 chars); the override must be explicit and validated.
      */
+    /**
+     * @param array<string, mixed> $baseParams DSN-derived DBAL parameters (output of DsnParser::parse()).
+     *                                         Expected keys: 'driver' ('pdo_mysql' | 'pdo_pgsql'),
+     *                                         'host', 'port', 'user', 'password', optional 'dbname'.
+     * @return array<string, mixed> Same shape as input, with vendor-specific namespace keys
+     *                              rewritten: 'dbname' for MySQL/MariaDB, 'search_path' for PostgreSQL.
+     */
     private function applyFixtureNamespace(array $baseParams): array
     {
         $namespace = $this->resolveFixtureNamespace();

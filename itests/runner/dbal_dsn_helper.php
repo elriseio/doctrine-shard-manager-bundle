@@ -18,6 +18,15 @@ namespace Elrise\Bundle\DoctrineShardManager\Itests\Runner;
 use Doctrine\DBAL\Tools\DsnParser;
 
 if (!function_exists('Elrise\\Bundle\\DoctrineShardManager\\Itests\\Runner\\parse_itest_dsn')) {
+    /**
+     * @param string $dsn DSN in the form `<scheme>://user:pass@host:port/dbname[?param=value]`.
+     *                     Recognised schemes: mysql, mariadb, postgres, postgresql, pgsql.
+     * @return array<string, mixed> DBAL connection parameter array suitable for
+     *                              DriverManager::getConnection(). Keys include 'driver'
+     *                              ('pdo_mysql' | 'pdo_pgsql'), 'host', 'port', 'user',
+     *                              'password', 'dbname', and any vendor-specific
+     *                              query params forwarded as-is.
+     */
     function parse_itest_dsn(string $dsn): array
     {
         return (new DsnParser([
