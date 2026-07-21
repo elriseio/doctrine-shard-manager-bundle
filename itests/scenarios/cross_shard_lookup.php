@@ -20,6 +20,7 @@ use Elrise\Bundle\DoctrineShardManager\Strategy\HashShardStrategy;
 
 require_once __DIR__.'/../fixtures/factory.php';
 require_once __DIR__.'/../runner/runner_base.php';
+require_once __DIR__.'/../runner/dbal_dsn_helper.php';
 require __DIR__.'/../../vendor/autoload.php';
 
 $runner = new Runner($argv);
@@ -34,16 +35,23 @@ $strategy = new HashShardStrategy(new HashShardConfig(
 
 if ($runner->shouldReset()) {
     try {
-        $reset = DriverManager::getConnection(['url' => $runner->getDsn()]);
-        $reset->executeStatement('TRUNCATE TABLE bench_itests_users');
-        $reset->executeStatement('TRUNCATE TABLE bench_itests_shard_routing');
+        $reset = DriverManager::getConnection(\Elrise\Bundle\DoctrineShardManager\Itests\Runner\parse_itest_dsn($runner->getDsn()));
+        if ('mysql' === $vendor) {
+            $reset->executeStatement('SET FOREIGN_KEY_CHECKS = 0');
+            $reset->executeStatement('TRUNCATE TABLE bench_itests_users');
+            $reset->executeStatement('TRUNCATE TABLE bench_itests_shard_routing');
+            $reset->executeStatement('SET FOREIGN_KEY_CHECKS = 1');
+        } else {
+            $reset->executeStatement('TRUNCATE TABLE bench_itests_users CASCADE');
+            $reset->executeStatement('TRUNCATE TABLE bench_itests_shard_routing');
+        }
     } catch (\Throwable $e) {
         echo json_encode(['scenario' => 'cross_shard_lookup', 'phase' => 'reset', 'error' => $e->getMessage()])."\n";
         exit(1);
     }
 }
 
-$writeConn = DriverManager::getConnection(['url' => $runner->getDsn()]);
+$writeConn = DriverManager::getConnection(\Elrise\Bundle\DoctrineShardManager\Itests\Runner\parse_itest_dsn($runner->getDsn()));
 
 for ($i = 0; $i < $runner->getRows(); ++$i) {
     $row = Factory::userRow($i);

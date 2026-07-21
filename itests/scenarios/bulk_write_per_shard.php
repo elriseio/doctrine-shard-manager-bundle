@@ -23,6 +23,7 @@ use Elrise\Bundle\DoctrineShardManager\Strategy\HashShardStrategy;
 
 require_once __DIR__.'/../fixtures/factory.php';
 require_once __DIR__.'/../runner/runner_base.php';
+require_once __DIR__.'/../runner/dbal_dsn_helper.php';
 require __DIR__.'/../../vendor/autoload.php';
 
 $runner = new Runner($argv);
@@ -38,8 +39,14 @@ $totalShards = $strategy->getTotalShards();
 
 if ($runner->shouldReset()) {
     try {
-        $reset = DriverManager::getConnection(['url' => $runner->getDsn()]);
-        $reset->executeStatement('TRUNCATE TABLE bench_itests_users');
+        $reset = DriverManager::getConnection(\Elrise\Bundle\DoctrineShardManager\Itests\Runner\parse_itest_dsn($runner->getDsn()));
+        if ('mysql' === $vendor) {
+            $reset->executeStatement('SET FOREIGN_KEY_CHECKS = 0');
+            $reset->executeStatement('TRUNCATE TABLE bench_itests_users');
+            $reset->executeStatement('SET FOREIGN_KEY_CHECKS = 1');
+        } else {
+            $reset->executeStatement('TRUNCATE TABLE bench_itests_users CASCADE');
+        }
     } catch (\Throwable $e) {
         echo json_encode(['scenario' => 'bulk_write_per_shard', 'phase' => 'reset', 'error' => $e->getMessage()])."\n";
         exit(1);
@@ -67,7 +74,7 @@ $runner->run(static function ($conn, int $offset, int $batch) use ($strategy): v
     }
 });
 
-$verify = DriverManager::getConnection(['url' => $runner->getDsn()]);
+$verify = DriverManager::getConnection(\Elrise\Bundle\DoctrineShardManager\Itests\Runner\parse_itest_dsn($runner->getDsn()));
 $rows = $verify->fetchAllAssociative(
     'SELECT shard_id, COUNT(*) AS n FROM bench_itests_shard_routing WHERE entity_class = ? GROUP BY shard_id',
     ['Itests\\User']

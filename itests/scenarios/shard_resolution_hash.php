@@ -14,11 +14,13 @@ declare(strict_types=1);
 
 namespace Elrise\Bundle\DoctrineShardManager\Itests\Scenarios;
 
+use Doctrine\DBAL\DriverManager;
 use Elrise\Bundle\DoctrineShardManager\Config\Dto\HashShardConfig;
 use Elrise\Bundle\DoctrineShardManager\Strategy\HashShardStrategy;
 
 require_once __DIR__.'/../fixtures/factory.php';
 require_once __DIR__.'/../runner/runner_base.php';
+require_once __DIR__.'/../runner/dbal_dsn_helper.php';
 require __DIR__.'/../../vendor/autoload.php';
 
 $runner = new Runner($argv);
@@ -53,7 +55,7 @@ $runner->run(static function ($conn, int $offset, int $batch) use ($strategy): v
 });
 
 if ($totalShards > 0) {
-    $verify = DriverManager::getConnection(['url' => $runner->getDsn()]);
+    $verify = DriverManager::getConnection(\Elrise\Bundle\DoctrineShardManager\Itests\Runner\parse_itest_dsn($runner->getDsn()));
     $expectedPerShard = (int) floor($runner->getRows() / $totalShards);
     $rows = $verify->fetchAllAssociative(
         'SELECT shard_id, COUNT(*) AS n FROM bench_itests_shard_routing GROUP BY shard_id'

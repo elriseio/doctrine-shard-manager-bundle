@@ -18,6 +18,8 @@ declare(strict_types=1);
  */
 
 require_once __DIR__.'/../fixtures/factory.php';
+require_once __DIR__.'/../runner/dbal_dsn_helper.php';
+require_once __DIR__.'/../../vendor/autoload.php';
 
 use Doctrine\DBAL\DriverManager;
 use Elrise\Bundle\DoctrineShardManager\Itests\Fixtures\Factory;
@@ -54,7 +56,7 @@ if ($rows <= 0) {
 $chunk = max(1, $chunk);
 
 try {
-    $conn = DriverManager::getConnection(['url' => $dsn]);
+    $conn = DriverManager::getConnection(\Elrise\Bundle\DoctrineShardManager\Itests\Runner\parse_itest_dsn($dsn));
 } catch (Throwable $e) {
     fwrite(STDERR, json_encode([
         'scenario' => 'seed',
