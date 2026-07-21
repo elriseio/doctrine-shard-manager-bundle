@@ -11,6 +11,7 @@ use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
 
 final class DoctrineShardExtension extends Extension
 {
+    #[\Override]
     public function load(array $configs, ContainerBuilder $container): void
     {
         $loader = new YamlFileLoader($container, new FileLocator(__DIR__.'/../Resources/config'));
@@ -49,6 +50,7 @@ final class DoctrineShardExtension extends Extension
         );
     }
 
+    #[\Override]
     public function getAlias(): string
     {
         return 'doctrine_shard';

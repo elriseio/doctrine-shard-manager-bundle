@@ -31,6 +31,7 @@ class AddShardCommand extends Command
         $this->addArgument('shard', InputArgument::REQUIRED, 'Shard ID (e.g., shard_3)');
     }
 
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $shardId = $input->getArgument('shard');

@@ -19,6 +19,7 @@ final class EntityManagerProxy implements EntityManagerProxyInterface
     ) {
     }
 
+    #[\Override]
     public function forShard(string $shardId): EntityManagerInterface
     {
         if (!isset($this->entityManagers[$shardId])) {
@@ -31,6 +32,7 @@ final class EntityManagerProxy implements EntityManagerProxyInterface
         return $this->currentEntityManager;
     }
 
+    #[\Override]
     public function getCurrentEntityManager(): EntityManagerInterface
     {
         if (!$this->currentEntityManager) {
@@ -40,11 +42,13 @@ final class EntityManagerProxy implements EntityManagerProxyInterface
         return $this->currentEntityManager;
     }
 
+    #[\Override]
     public function getEntityManagers(): array
     {
         return $this->entityManagers;
     }
 
+    #[\Override]
     public function getAvailableShards(): array
     {
         return array_keys($this->entityManagers);

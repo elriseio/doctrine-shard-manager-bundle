@@ -30,6 +30,7 @@ final class UuidShardStrategy extends AbstractShardStrategy
         $this->shardMask = (1 << $bits) - 1; // Mask for extracting bits (e.g., 0b1111 for 4 bits)
     }
 
+    #[\Override]
     public function resolveShardId(mixed $key, array $options = []): string
     {
         $cacheKey = $this->getCacheKey($key);
@@ -75,6 +76,7 @@ final class UuidShardStrategy extends AbstractShardStrategy
         return $shardId;
     }
 
+    #[\Override]
     public function resolveShardIndex(mixed $key, array $options = []): int
     {
         $shardId = $this->resolveShardId($key, $options);
@@ -86,11 +88,13 @@ final class UuidShardStrategy extends AbstractShardStrategy
         );
     }
 
+    #[\Override]
     public function getTotalShards(): int
     {
         return $this->config->totalShards;
     }
 
+    #[\Override]
     public function getCacheKey(mixed $key): string
     {
         return $this->defaultCacheKey($key, 'uuid_shard_');

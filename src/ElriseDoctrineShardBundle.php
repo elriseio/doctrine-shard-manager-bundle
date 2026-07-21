@@ -11,11 +11,13 @@ use Symfony\Component\HttpKernel\Bundle\Bundle;
 
 class ElriseDoctrineShardBundle extends Bundle
 {
+    #[\Override]
     public function build(ContainerBuilder $container): void
     {
         parent::build($container);
     }
 
+    #[\Override]
     public function getContainerExtension(): ?ExtensionInterface
     {
         return new DoctrineShardExtension();

@@ -17,6 +17,7 @@ final readonly class ShardResolver implements ShardResolverInterface
     ) {
     }
 
+    #[\Override]
     public function resolveShardId(object $entity): string
     {
         $entityClass = get_class($entity);
@@ -28,6 +29,7 @@ final readonly class ShardResolver implements ShardResolverInterface
         return $strategy->resolveShardId($shardKey, $this->buildOptions($conf));
     }
 
+    #[\Override]
     public function resolveShardIdFromId(mixed $id, string $entityClass): string
     {
         $conf = $this->getShardingConfig($entityClass);
@@ -36,6 +38,7 @@ final readonly class ShardResolver implements ShardResolverInterface
         return $strategy->resolveShardId($id, $this->buildOptions($conf));
     }
 
+    #[\Override]
     public function resolveShardIdFromCriteria(array $criteria, string $entityClass): string
     {
         $conf = $this->getShardingConfig($entityClass);

@@ -22,7 +22,7 @@ use Psr\Cache\CacheItemPoolInterface;
  */
 class CachedShardResolver implements ShardResolverInterface
 {
-    private const CACHE_KEY_PREFIX = 'shard_resolver::';
+    private const string CACHE_KEY_PREFIX = 'shard_resolver::';
 
     public function __construct(
         private readonly ShardResolverInterface $inner,
@@ -30,6 +30,7 @@ class CachedShardResolver implements ShardResolverInterface
     ) {
     }
 
+    #[\Override]
     public function resolveShardId(object $entity): string
     {
         return $this->cache->get(
@@ -38,6 +39,7 @@ class CachedShardResolver implements ShardResolverInterface
         );
     }
 
+    #[\Override]
     public function resolveShardIdFromId(mixed $id, string $entityClass): string
     {
         return $this->cache->get(
@@ -46,6 +48,7 @@ class CachedShardResolver implements ShardResolverInterface
         );
     }
 
+    #[\Override]
     public function resolveShardIdFromCriteria(array $criteria, string $entityClass): string
     {
         return $this->cache->get(

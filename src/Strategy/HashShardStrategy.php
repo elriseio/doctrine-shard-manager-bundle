@@ -17,6 +17,7 @@ final class HashShardStrategy extends AbstractShardStrategy
     ) {
     }
 
+    #[\Override]
     public function resolveShardId(mixed $key, array $options = []): ?string
     {
         if (null === $key || (is_string($key) && '' === trim($key))) {
@@ -51,11 +52,13 @@ final class HashShardStrategy extends AbstractShardStrategy
         return $shardId;
     }
 
+    #[\Override]
     public function getCacheKey(mixed $key): string
     {
         return $this->defaultCacheKey($key, 'shard_mapping_');
     }
 
+    #[\Override]
     public function resolveShardIndex(mixed $key): int
     {
         $shardId = $this->generateShardId($key);
@@ -72,6 +75,7 @@ final class HashShardStrategy extends AbstractShardStrategy
         );
     }
 
+    #[\Override]
     public function getTotalShards(): int
     {
         return $this->config->totalShards;

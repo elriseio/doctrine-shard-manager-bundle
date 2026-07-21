@@ -17,6 +17,7 @@ final class ShardConnectionManager implements ShardConnectionManagerInterface
     ) {
     }
 
+    #[\Override]
     public function getConnectionForShard(string $shardId): Connection
     {
         if (!isset($this->connections[$shardId])) {
@@ -26,11 +27,13 @@ final class ShardConnectionManager implements ShardConnectionManagerInterface
         return $this->connections[$shardId];
     }
 
+    #[\Override]
     public function switchToShard(string $shardId): void
     {
         $this->currentConnection = $this->getConnectionForShard($shardId);
     }
 
+    #[\Override]
     public function getCurrentConnection(): Connection
     {
         if (!$this->currentConnection) {

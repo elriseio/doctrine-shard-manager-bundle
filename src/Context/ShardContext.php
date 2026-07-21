@@ -20,6 +20,7 @@ final class ShardContext implements ShardContextInterface
     ) {
     }
 
+    #[\Override]
     public function withEntity(object $entity, callable $callback): mixed
     {
         $shardId = $this->resolver->resolveShardId($entity);
@@ -34,6 +35,7 @@ final class ShardContext implements ShardContextInterface
         }
     }
 
+    #[\Override]
     public function withShard(string $shardId, callable $callback): mixed
     {
         $this->connectionManager->switchToShard($shardId);
@@ -47,11 +49,13 @@ final class ShardContext implements ShardContextInterface
         }
     }
 
+    #[\Override]
     public function getCurrentShardId(): ?string
     {
         return $this->currentShardId;
     }
 
+    #[\Override]
     public function getAvailableShards(): array
     {
         return $this->entityManagerProxy->getAvailableShards();

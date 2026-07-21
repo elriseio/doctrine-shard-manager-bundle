@@ -17,6 +17,7 @@ readonly class ShardedRepository implements ShardedRepositoryInterface
     ) {
     }
 
+    #[\Override]
     public function findOneById(mixed $id, string $entityClass, LockMode|int|null $lockMode = null, ?int $lockVersion = null): ?object
     {
         $shardId = $this->resolver->resolveShardIdFromId($id, $entityClass);
@@ -26,6 +27,7 @@ readonly class ShardedRepository implements ShardedRepositoryInterface
         });
     }
 
+    #[\Override]
     public function findBy(array $criteria, string $entityClass, ?string $shardId = null): array
     {
         $shardId ??= $this->resolver->resolveShardIdFromCriteria($criteria, $entityClass);
@@ -35,6 +37,7 @@ readonly class ShardedRepository implements ShardedRepositoryInterface
         });
     }
 
+    #[\Override]
     public function findOneBy(array $criteria, string $entityClass, ?string $shardId = null): ?object
     {
         $shardId ??= $this->resolver->resolveShardIdFromCriteria($criteria, $entityClass);
@@ -45,6 +48,7 @@ readonly class ShardedRepository implements ShardedRepositoryInterface
     }
 
 
+    #[\Override]
     public function persistToShard(object $entity): object
     {
         return $this->context->withEntity($entity, function ($em) use ($entity) {
@@ -53,11 +57,13 @@ readonly class ShardedRepository implements ShardedRepositoryInterface
         });
     }
 
+    #[\Override]
     public function removeFromShard(object $entity): void
     {
         $this->context->withEntity($entity, fn($em) => $em->remove($entity));
     }
 
+    #[\Override]
     public function flushShard(object $entity): object
     {
         return $this->context->withEntity($entity, function ($em) use ($entity) {

@@ -21,6 +21,7 @@ final class RangeShardStrategy extends AbstractShardStrategy
         $this->initializeRanges($this->config->rangeTable);
     }
 
+    #[\Override]
     public function resolveShardId(mixed $key, array $options = []): ?string
     {
         if (empty($this->ranges) && isset($options['ranges'])) {
@@ -56,6 +57,7 @@ final class RangeShardStrategy extends AbstractShardStrategy
         return $shard;
     }
 
+    #[\Override]
     public function resolveShardIndex(mixed $key): int
     {
         $key = $this->validateKey($key);
@@ -68,11 +70,13 @@ final class RangeShardStrategy extends AbstractShardStrategy
         );
     }
 
+    #[\Override]
     public function getTotalShards(): int
     {
         return count($this->uniqueShards);
     }
 
+    #[\Override]
     public function getCacheKey(mixed $key): string
     {
         return $this->defaultCacheKey($key, 'range_shard_');

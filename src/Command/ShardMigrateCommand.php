@@ -35,6 +35,7 @@ class ShardMigrateCommand extends Command
             ->addOption('dry-run', null, InputOption::VALUE_NONE, 'Print the planned migrations without applying them');
     }
 
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $shardId = (string) $input->getArgument('shard-id');
