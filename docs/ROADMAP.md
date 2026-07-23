@@ -1,6 +1,6 @@
 # Roadmap
 
-> Living roadmap for the `elrise/doctrine-shard-manager-bundle`. Updated whenever an active wave
+> Living roadmap for the `elriseio/doctrine-shard-manager-bundle`. Updated whenever an active wave
 > closes or a new planning slice begins. The current state is the **truthful snapshot at the top
 > of the file**; older entries are preserved as a historical ledger.
 

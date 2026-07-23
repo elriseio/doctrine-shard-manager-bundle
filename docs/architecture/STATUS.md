@@ -1,6 +1,6 @@
 # Architect Status — Doctrine Shard Manager Bundle
 
-> Meta-document for the `elrise/doctrine-shard-manager-bundle` project. Updated by the architect
+> Meta-document for the `elriseio/doctrine-shard-manager-bundle` project. Updated by the architect
 > role at the end of each significant session.
 
 ## Goals
@@ -21,7 +21,7 @@
 |---|---|
 | Size | 22 PHP source files in `src/`, 4 unit test files in `tests/`, 0 bench subjects, 0 itests/ files |
 | Languages | PHP 8.2+, YAML, Markdown |
-| Composer name | `elrise/doctrine-shard-manager-bundle` |
+| Composer name | `elriseio/doctrine-shard-manager-bundle` |
 | Required PHP | `>= 8.3` |
 | Required Symfony | `7.2.*` |
 | Required Doctrine | ORM `^3.3`, DBAL `^4.2` |

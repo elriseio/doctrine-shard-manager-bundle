@@ -35,4 +35,4 @@
 
 ## Earlier
 
-There are no earlier versions; this is the initial public release of `elrise/doctrine-shard-manager-bundle`.
+There are no earlier versions; this is the initial public release of `elriseio/doctrine-shard-manager-bundle`.

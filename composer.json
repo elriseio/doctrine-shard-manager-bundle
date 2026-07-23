@@ -1,5 +1,5 @@
 {
-    "name": "elrise/doctrine-shard-manager-bundle",
+    "name": "elriseio/doctrine-shard-manager-bundle",
     "description": "Symfony bundle for horizontal data sharding on top of Doctrine ORM and DBAL with pluggable strategies (hash, range, UUIDv7), transparent routing and PSR-6 cache layer.",
     "homepage": "https://github.com/elriseio/doctrine-shard-manager-bundle",
     "support": {

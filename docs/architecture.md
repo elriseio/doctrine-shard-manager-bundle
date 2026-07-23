@@ -1,6 +1,6 @@
 # Architecture
 
-> Canonical high-level architecture map for the `elrise/doctrine-shard-manager-bundle` Symfony bundle.
+> Canonical high-level architecture map for the `elriseio/doctrine-shard-manager-bundle` Symfony bundle.
 > This document is the source of truth for cross-component contracts and invariants. Any change that
 > touches a contract boundary (see `docs/contracts/README.md`) MUST be reflected here.
 

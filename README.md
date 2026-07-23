@@ -1,8 +1,8 @@
 # Doctrine Shard Manager Bundle for Symfony
 
 [![CI](https://github.com/elriseio/doctrine-shard-manager-bundle/actions/workflows/itests-smoke.yml/badge.svg)](https://github.com/elriseio/doctrine-shard-manager-bundle/actions/workflows/itests-smoke.yml)
-[![Latest Stable Version](https://img.shields.io/packagist/v/elrise/doctrine-shard-manager-bundle.svg)](https://packagist.org/packages/elrise/doctrine-shard-manager-bundle)
-[![Total Downloads](https://img.shields.io/packagist/dt/elrise/doctrine-shard-manager-bundle.svg)](https://packagist.org/packages/elrise/doctrine-shard-manager-bundle)
+[![Latest Stable Version](https://img.shields.io/packagist/v/elriseio/doctrine-shard-manager-bundle.svg)](https://packagist.org/packages/elriseio/doctrine-shard-manager-bundle)
+[![Total Downloads](https://img.shields.io/packagist/dt/elriseio/doctrine-shard-manager-bundle.svg)](https://packagist.org/packages/elriseio/doctrine-shard-manager-bundle)
 [![License](https://img.shields.io/github/license/elriseio/doctrine-shard-manager-bundle.svg)](https://github.com/elriseio/doctrine-shard-manager-bundle/blob/master/LICENSE)
 
 **Doctrine Shard Manager Bundle** is a Symfony bundle for horizontal data sharding on top of Doctrine ORM and DBAL. The bundle provides transparent routing of `Connection` and `EntityManager` per shard, pluggable resolution strategies (`hash`, `range`, `uuidv7`), a PSR-6 cache layer, and a CLI for greenfield provisioning and additive migrations.
@@ -90,7 +90,7 @@ Layering rules (see `docs/architecture.md` for the full invariant list):
 Run the following command to install the bundle:
 
 ```bash
-composer require elrise/doctrine-shard-manager-bundle
+composer require elriseio/doctrine-shard-manager-bundle
 ```
 
 Register the bundle in `config/bundles.php` (if you are not using Symfony Flex):

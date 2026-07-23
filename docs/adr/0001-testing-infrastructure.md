@@ -51,7 +51,7 @@ through `AR-016_*.md` on 2026-07-21. Implementation wave: Wave IT (after Wave 0 
 
 ## Context
 
-`elrise/doctrine-shard-manager-bundle` is a Symfony bundle positioned for horizontal data
+`elriseio/doctrine-shard-manager-bundle` is a Symfony bundle positioned for horizontal data
 sharding across multiple Doctrine connections. Today's test surface (per `phpunit.xml.dist` +
 `tests/`) is **mock-based unit tests only**:
 
